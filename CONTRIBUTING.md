@@ -58,3 +58,27 @@ resumes. Delete the cache to force a refetch.
 Run `make web` so `docs/data/` matches `data/`. The `validate` workflow checks
 that the web layers and `summary.json` agree with each other, and it will fail
 the build if they drift.
+
+### Stage the original 2015 ICIMOD lake polygons (optional)
+
+Download the original polygon distribution from the [ICIMOD catalogue](
+https://rds.icimod.org/metadata/777e6cb6-c2db-47ab-852c-48bd0f24a158).
+Sign-in may be required. Unpack the archive under `raw/` without renaming
+the shapefile sidecars. The official layer uses `GL_ID` as the lake ID
+field. Run:
+
+```sh
+python -m nepal_glaciers.icimod_lakes \
+  raw/icimod/data/GL_3basins_2015.shp build/icimod_lakes_2015.gpkg \
+  --id-field GL_ID
+python -m unittest discover -s tests
+```
+
+This opt-in staging command expects the published full 3,624-feature file,
+not the potentially dangerous lake subset or a web-map derivative. A
+multi-layer GeoPackage source needs `--layer`. Staging preserves the full
+transboundary coverage, native CRS (EPSG:4326 in the current ZIP), all attributes and geometry, and records
+the source DOI, license and local input hashes in the output metadata. It
+fails instead of guessing the CRS, deduplicating IDs, repairing input, or
+overwriting an existing file. It does not change the Hi-MAG inventory, the
+website, or any hazard judgment. Test fixtures are synthetic.
