@@ -5,7 +5,12 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "nepal_glaciers/step5_web.py"
+      - "tests/**"
       - ".github/workflows/deploy-pages.yml"
+  workflow_run:
+    workflows: ["Weekly upstream cryosphere sync"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -18,7 +23,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  validate-and-deploy:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -26,6 +32,35 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install validation dependencies
+        run: pip install geopandas pyogrio shapely pyproj pandas numpy pyarrow pytest
+
+      - name: Run data-consistency and pipeline tests
+        run: pytest -v
+
+      - name: Check inline JavaScript syntax on all HTML pages
+        run: |
+          python -c "
+          import re, pathlib, subprocess, tempfile
+          for name in ('index.html', 'glaciers.html', 'lakes.html'):
+              html = pathlib.Path('docs', name).read_text(encoding='utf-8')
+              scripts = [m.group(1) for m in re.finditer(r'<script>([\s\S]*?)</script>', html)]
+              assert scripts, f'Missing inline script in {name}'
+              p = pathlib.Path(tempfile.gettempdir()) / f'check_{name}.js'
+              p.write_text('\n'.join(scripts), encoding='utf-8')
+              subprocess.run(['node', '--check', str(p)], check=True)
+              print('JS syntax OK:', name)
+          "
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

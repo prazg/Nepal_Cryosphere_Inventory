@@ -1,0 +1,89 @@
+name: Weekly upstream cryosphere sync
+
+# Checks ICIMOD RDS (HMAGLOFDB & HKH Glaciers 2020), Zenodo (Kumar & Vijay lakes,
+# Lützow Global GLOF DB), and OpenAlex Nepal cryosphere research every Monday,
+# rebuilds docs/data/, runs pytest, opens an Issue if any upstream inventory
+# releases a new version, and commits refreshed files.
+
+on:
+  schedule:
+    - cron: "30 6 * * 1" # Every Monday at 06:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install lightweight web/sync dependencies
+        run: pip install geopandas pyogrio shapely pyproj pandas numpy pyarrow pytest
+
+      - name: Sync upstream metadata, Lützow Nepal GLOF slice, and OpenAlex papers
+        run: python -m nepal_glaciers.update_external
+
+      - name: Rebuild web layers, summary payloads, and Atom feed from data/
+        run: python -m nepal_glaciers.step5_web
+
+      - name: Verify test suite
+        run: pytest -v
+
+      - name: Open GitHub Issue if an upstream inventory updated
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const st = JSON.parse(fs.readFileSync('docs/data/upstream_status.json', 'utf8'));
+            if (!st.any_update_available) {
+              console.log('All tracked upstream inventories match pinned snapshots.');
+              return;
+            }
+            const changed = [];
+            if (st.icimod_hmaglofdb?.update_available) changed.push(`HMAGLOFDB (${st.icimod_hmaglofdb.reported_event_count} events)`);
+            if (st.icimod_glaciers_2020?.update_available) changed.push(`ICIMOD HKH Glaciers (${st.icimod_glaciers_2020.creation_timestamp})`);
+            if (st.zenodo_kv26_lakes?.update_available) changed.push(`Kumar & Vijay Lakes (Zenodo ${st.zenodo_kv26_lakes.latest_record_id})`);
+            const title = `Upstream cryosphere update detected: ${changed.join(', ')}`;
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+            });
+            if (issues.some(i => i.title === title)) return;
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body: [
+                'The weekly upstream watcher detected a new snapshot in one or more source inventories:',
+                '',
+                ...changed.map(c => `- **${c}**`),
+                '',
+                'See `docs/data/upstream_status.json` for timestamps and DOIs, then run `make refresh && pytest -v`.',
+              ].join('\n'),
+            });
+
+      - name: Commit refreshed files if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/source/lutzow_nepal_latest.csv docs/data/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            DATE=$(date -u +%Y-%m-%d)
+            git commit -m "data: weekly upstream sync and web layer rebuild (${DATE})"
+            git push
+          fi

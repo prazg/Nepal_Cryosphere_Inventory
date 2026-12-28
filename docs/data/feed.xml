@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://prazg.github.io/Nepal_Cryosphere_Inventory/data/feed.xml</id>
+  <title>Nepal Cryosphere Inventory — Updates &amp; Releases</title>
+  <subtitle>Glaciers, glacial lakes, annual ITS_LIVE velocities, ICIMOD 2020 ice reserves, and Nepal GLOF updates.</subtitle>
+  <link href="https://prazg.github.io/Nepal_Cryosphere_Inventory/data/feed.xml" rel="self" />
+  <link href="https://prazg.github.io/Nepal_Cryosphere_Inventory/" rel="alternate" />
+  <updated>2026-12-28T21:00:25Z</updated>
+  <author>
+    <name>Prajwal Ghimire</name>
+  </author>
+  <entry>
+    <id>tag:prazg.github.io,2026:nepal-cryosphere:build:2026-12-28</id>
+    <title>Nepal Cryosphere Inventory (4,480 glaciers · 1,429 lakes · 280.3 km³ ice)</title>
+    <link href="https://prazg.github.io/Nepal_Cryosphere_Inventory/" />
+    <updated>2026-12-28T21:00:25Z</updated>
+    <summary>Latest build verified 2026-12-28: 4,480 glaciers (4215.4 km²), 1,429 glacial lakes (81.04 km²), 3,973 ICIMOD 2020 outlines (280.3 km³ modelled ice), and 58 georeferenced Nepal GLOFs.</summary>
+  </entry>
+  <entry>
+    <id>tag:prazg.github.io,2026:nepal-cryosphere:lutzow:v4.2</id>
+    <title>Nepal GLOF cross-inventory check against Global GLOF DB v4.2</title>
+    <link href="https://prazg.github.io/Nepal_Cryosphere_Inventory/#updates" />
+    <updated>2026-07-28T00:00:00Z</updated>
+    <summary>Reconciled 58 Nepal HMAGLOFDB v4 events against Lützow et al. v4.2 (26 Nepal records).</summary>
+  </entry>
+</feed>

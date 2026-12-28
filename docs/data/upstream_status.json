@@ -1,0 +1,43 @@
+{
+  "checked_at_utc": "2026-12-28T21:00:25Z",
+  "icimod_hmaglofdb": {
+    "doi": "10.26066/RDS.1973283",
+    "local_hma_count": 766,
+    "title": "GLOF database of High Mountain Asia",
+    "reported_event_count": 766,
+    "creation_timestamp": "2026-01-23T15:14:58",
+    "publication_date": "2022-10-19",
+    "update_available": false
+  },
+  "icimod_glaciers_2020": {
+    "doi": "10.26066/rds.1973447",
+    "pinned_creation": "2026-03-17T14:07:10",
+    "title": "Decadal glacier changes from 1990 to 2020 in the Hindu Kush Himalaya",
+    "reported_event_count": null,
+    "creation_timestamp": "2026-03-17T14:07:10",
+    "publication_date": "2026-03-19",
+    "update_available": false
+  },
+  "zenodo_kv26_lakes": {
+    "doi": "10.5281/zenodo.17948783",
+    "pinned_record_id": 17948783,
+    "latest_record_id": 17948783,
+    "publication_date": "2025",
+    "version": null,
+    "update_available": false
+  },
+  "zenodo_lutzow_glof": {
+    "concept_doi": "10.5281/zenodo.7330344",
+    "record_id": 23370149,
+    "version": "4.2",
+    "publication_date": "2026-07-28",
+    "doi": "10.5281/zenodo.23370149",
+    "file": "glofdatabase_v4-2.ods",
+    "n_nepal_rows": 26
+  },
+  "openalex": {
+    "total_matching_works": 156,
+    "included_works": 20
+  },
+  "any_update_available": false
+}

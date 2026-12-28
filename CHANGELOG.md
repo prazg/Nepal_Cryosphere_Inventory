@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.1.0 — 2026-12-28
+
+### Added
+- **Interactive web portal overhaul:** Unified navigation across `index.html`, `glaciers.html`, and
+  `lakes.html`; Light/Dark mode toggle; instant search & fly-to across glaciers, lakes, and GLOFs;
+  valley zoom presets (Khumbu, Langtang, Annapurna, Kanchenjunga, Dolpa); Province & District map
+  filters; shareable URL hash views; and in-browser filtered GeoJSON export.
+- **New map layers & on-demand time-series sparklines:** Clickable ICIMOD 2020 glacier outlines
+  (displaying modelled thickness, ice reserve km³, and sub-basin), 53 Nepal GLOF source→impact
+  runout vectors (`docs/data/glof_runouts.geojson`), OSM province outlines (`provinces.geojson`),
+  lazy-loaded 2013–2025 ITS_LIVE glacier velocity ± error sparklines (`vel_series.json`), and
+  2008–2017 Hi-MAG lake area sparklines (`lake_series.json`).
+- **ICIMOD 2020 river basin ice volume analysis:** Breakdown of Nepal's 280.3 km³ of modelled
+  glacier ice across Gandaki (122.7 km³), Koshi (100.0 km³), and Karnali (57.5 km³).
+- **Automated weekly updates & validation CI:** Added `nepal_glaciers/update_external.py` and
+  `.github/workflows/check-updates.yml` to monitor ICIMOD RDS, Zenodo (Kumar & Vijay, Lützow et al.
+  Global GLOF DB), and OpenAlex recent Nepal cryosphere research every Monday, emit an Atom feed
+  (`docs/data/feed.xml`), and auto-open GitHub Issues on new upstream releases. Added `tests/`
+  (`pytest`) and `node --check` JS verification to `.github/workflows/deploy-pages.yml`.
+
+### Fixed
+- **Synced `step5_web.py` with Step 6 (ICIMOD 2020) and `data/`:** `make web` now rebuilds all web
+  layers directly from the canonical GeoPackages and Parquets in `data/` without requiring `build/`
+  or `raw/`, preserving `d20`, `c20`, `lost`, `icimod2020.geojson`, and 2020 ice-contact summaries.
+- **Updated `docs/lakes.html` and `README.md` to 2020 ice-contact findings** (46.4% vs 4.0%
+  expansion; 130 lakes in 2020 contact; 143 lost contact since 1999) and replaced static 300 KB /
+  146 KB SVG walls with dynamic `summary.js`-powered pages.
+- **Cleaned district names & GLOF strings:** Stripped OSM `" District (Nepal)"` / `" District"`
+  suffixes (`Darchula`, `Western Rukum`), trimmed trailing whitespace in `glof.geojson`, and
+  corrected off-border glacier text (`199` rather than `190`).
+
 ## 1.0.0 — 2026-09-01
 
 First release.

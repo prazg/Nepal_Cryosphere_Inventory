@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nepal-cryosphere-inventory"
-version = "1.0.0"
+version = "1.1.0"
 description = "Glacier and glacial lake inventory for Nepal from RGI 7.0, ITS_LIVE, Hi-MAG and HMAGLOFDB"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -37,3 +37,7 @@ Documentation = "https://prazg.github.io/Nepal_Cryosphere_Inventory/"
 
 [tool.setuptools]
 packages = ["nepal_glaciers"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

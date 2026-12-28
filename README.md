@@ -1,8 +1,8 @@
 # Nepal Cryosphere Inventory
 
-An open, rebuildable inventory of **4,480 glaciers** (4,215 km² of ice) and **1,429 glacial lakes** (81.04 km²) in Nepal, with annual ice surface velocity to 2025 and every georeferenced outburst flood on record.
+An open, rebuildable inventory of **4,480 glaciers** (4,215 km² RGI 7.0; **280.3 km³** of modelled ice in ICIMOD 2020) and **1,429 glacial lakes** (81.04 km²) in Nepal, with annual ice surface velocity to 2025, 58 georeferenced outburst floods (53 with source→impact runout paths), and automated weekly upstream syncs.
 
-**[→ Open the interactive map](https://prazg.github.io/Nepal_Cryosphere_Inventory/)**
+**[→ Open the interactive map](https://prazg.github.io/Nepal_Cryosphere_Inventory/)** · **[Glaciers](https://prazg.github.io/Nepal_Cryosphere_Inventory/glaciers.html)** · **[Glacial lakes](https://prazg.github.io/Nepal_Cryosphere_Inventory/lakes.html)** · **Atom feed: `docs/data/feed.xml`**
 
 ---
 
@@ -28,13 +28,15 @@ The sources are all public. Three things here are not.
 | Glacial lakes, 2022 | 1,429 (81.04 km²) |
 | Median lake elevation | 4,923 m |
 | Net lake area change, 2016–17 → 2022–24 | +5.1% |
-| Glaciers with a lake at the margin | 201 |
-| Georeferenced outburst floods | 58 |
+| Glaciers with a lake at the 2020 margin (1999 margin) | 100 (201) |
+| ICIMOD 2020 glaciers / modelled ice reserve | 3,973 (280.3 km³) |
+| Georeferenced outburst floods (with runout paths) | 58 (53) |
 | Glacier-year velocity records | 172,905 |
 
 ## Findings you can rely on
 
-- **Lakes touching ice are the ones growing.** 32.9% of ice-contact lakes expanded between 2016–17 and 2022–24, against 8.9% of detached lakes. The gradient is monotonic with distance to ice.
+- **Lakes touching 2020 ice are the ones growing.** 46.4% of lakes touching ICIMOD's 2020 glacier margin expanded between 2016–17 and 2022–24, against 4.0% beyond 5 km (sharpening from 32.9% vs 6.9% against stale 1999 RGI margins). The gradient is strictly monotonic with distance to ice.
+- **Ice volume concentrates in thicker eastern/central basins.** Gandaki (122.7 km³) and Koshi (100.0 km³) hold 79% of Nepal's 280.3 km³ of modelled ICIMOD 2020 glacier volume; Koshi stores nearly double Karnali's ice volume (57.5 km³) despite half as many glaciers.
 - **Ice contact was overstated by half.** 260 lakes touch the 1999 RGI margin; only 130 touch ICIMOD's 2020 margin. 143 have been left behind by a retreating terminus. Hi-MAG independently classifies 98 of them as proglacial and only 16 as supraglacial, so these are lakes filling ground the terminus has vacated, not ponds on the ice surface.
 - **Nepal's glaciers are slow.** Median 2016–2024 speed 1.79 m/yr, 90th percentile 4.87, fastest 40.1.
 - Ice area peaks between 5,000 and 6,200 m; lakes cluster about a thousand metres lower.
@@ -72,10 +74,13 @@ Speed is `hypot(vx, vy)`, so it cannot go below zero and random error biases it 
 
 | Source | Role | Period | Updates? | Licence |
 |---|---|---|---|---|
+| [ICIMOD HKH Glaciers 1990–2020](https://doi.org/10.26066/rds.1973447) | 2020 margins, thickness & ice volume | 2020 | Monitored weekly | CC BY 4.0 |
 | [ITS_LIVE](https://nsidc.org/apps/itslive/) annual composites | Ice surface velocity | 1987–2025 | **Yes** | — |
-| [Kumar & Vijay (2026)](https://doi.org/10.5281/zenodo.17948783) | Lake extents, change pair | 2022; 2016–17 vs 2022–24 | Method is re-runnable | CC BY 4.0 |
+| [Kumar & Vijay (2026)](https://doi.org/10.5281/zenodo.17948783) | Lake extents, change pair | 2022; 2016–17 vs 2022–24 | Monitored weekly | CC BY 4.0 |
 | [Hi-MAG, Chen et al. (2021)](https://zenodo.org/record/4275164) | Lake **type**, annual areas | 2008–2017 | No | CC BY 4.0 |
-| HMAGLOFDB v4 | Outburst floods | to 2025 | Yes, annual | — |
+| [HMAGLOFDB v4](https://doi.org/10.26066/RDS.1973283) | Outburst floods & runouts | to 2025 | Monitored weekly | CC BY 4.0 |
+| [Global GLOF DB v4.2](https://doi.org/10.5281/zenodo.7330344) (Lützow et al.) | Cross-inventory Nepal GLOF check | to 2025 | Synced weekly | CC BY 4.0 |
+| [OpenAlex](https://openalex.org/) | Recent Nepal cryosphere research feed | 2025–present | Synced weekly | CC0 |
 | geoBoundaries gbOpen NPL | National outline | — | — | CC BY 4.0 |
 | [OpenStreetMap](https://www.openstreetmap.org/) `admin_level` 4 and 6 | Provinces (7) and districts (77) | live | Yes | ODbL |
 
@@ -105,8 +110,11 @@ Two things worth knowing about access. **The NSIDC path for RGI 7.0 returns HTTP
 │   ├── step2_velocity.py    ITS_LIVE annual velocity (resumable, per-tile cache)
 │   ├── step3_export.py      GLOF linkage, QC, glacier export
 │   ├── step4_lakes.py       lake inventory + lake-terminating flag
-│   └── step5_web.py         simplified web layers for docs/
-├── .github/workflows/       Pages deploy + data-consistency checks
+│   ├── step5_web.py         web layers, sparklines, GLOF runouts, Atom feed & summary.js
+│   ├── step6_icimod.py      ICIMOD 2020 outlines & 2020 ice-contact recomputation
+│   └── update_external.py   weekly upstream watcher (ICIMOD RDS, Zenodo, OpenAlex)
+├── tests/                   pytest regression & data-consistency suite
+├── .github/workflows/       Pages deploy + pytest/JS validation + weekly upstream sync
 ├── DATA_DICTIONARY.md       every field in every file
 ├── CONTRIBUTING.md
 ├── CHANGELOG.md

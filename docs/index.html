@@ -3,122 +3,231 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nepal Cryosphere Inventory — glaciers, lakes and outburst floods</title>
-<meta name="description" content="An open inventory of 4,480 glaciers and 1,429 glacial lakes in Nepal, built from RGI 7.0, ITS_LIVE and HMAGLOFDB.">
+<title>Nepal Cryosphere Inventory — glaciers, lakes, ice reserves &amp; outburst floods</title>
+<meta name="description" content="An open inventory of 4,480 glaciers, 280.3 km³ of modelled ice, and 1,429 glacial lakes in Nepal, with annual ITS_LIVE velocity to 2025 and georeferenced GLOF runouts.">
+<meta property="og:title" content="Nepal Cryosphere Inventory">
+<meta property="og:description" content="Interactive map, annual velocity &amp; lake area time series, ICIMOD 2020 ice reserves, and Nepal GLOF runouts.">
+<meta property="og:type" content="website">
+<link rel="alternate" type="application/atom+xml" title="Nepal Cryosphere Inventory Updates" href="data/feed.xml">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d1a20'/%3E%3Cpath d='M3 24l8-13 5 7 5-8 8 14H3z' fill='%234a8ba0'/%3E%3Cpath d='M11 11l3 4.5 2-2.5 5 11H3l8-13z' fill='%237fc0d4' opacity='.6'/%3E%3Ccircle cx='23' cy='9' r='2.8' fill='%23c99230'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;450;600&display=swap" rel="stylesheet">
 <link href="vendor/leaflet/leaflet.css" rel="stylesheet">
 <style>
 :root{
   --void:#0d1a20; --void-2:#132630; --ice:#4a8ba0; --ice-hi:#7fc0d4; --ice-pale:#a9c9d3;
-  --paper:#eceff0; --ink:#17262b; --melt:#c99230; --warn:#a5372c; --rule:#d3dadc; --rule-d:#283d46;
-  --panel:#0f1f26;
+  --paper:#eceff0; --card:#f7f9f9; --ink:#17262b; --muted:#5c7079; --body:#2b3d44;
+  --melt:#c99230; --ok:#2c7a4b; --warn:#a5372c; --rule:#d3dadc; --rule-d:#283d46;
+  --panel:#0f1f26; --code:#e0e6e7; --flag-bg:#fbf3ef; --flag-ok-bg:#eff5f1;
+}
+[data-theme="dark"]{
+  --paper:#101b20; --card:#16242b; --ink:#eaf0f2; --muted:#8fa7b0; --body:#c6d6dc;
+  --rule:#243841; --code:#1c2e36; --flag-bg:#2a1b19; --flag-ok-bg:#14281e;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:var(--paper);color:var(--ink);
-  font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.55}
-h1,h2,h3,.big,.mapttl{font-family:"Barlow Condensed",sans-serif;font-weight:600;margin:0}
-a{color:var(--ice)}
-.wrap{max-width:940px;margin:0 auto;padding:0 24px}
+body{background:var(--paper);color:var(--body);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif;font-size:15.5px;line-height:1.55}
+h1,h2,h3,.big,.mapttl{font-family:"Barlow Condensed",sans-serif;font-weight:600;margin:0;color:var(--ink)}
+a{color:var(--ice);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- top nav ---------- */
+.topbar{background:#091318;border-bottom:1px solid #1e3139;position:sticky;top:0;z-index:1000}
+.topbar-in{max-width:1400px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:12px;min-height:48px;flex-wrap:wrap}
+.brand{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:600;color:#eceff0;letter-spacing:.02em;text-decoration:none;white-space:nowrap}
+.brand:hover{text-decoration:none;color:#fff}
+.navlinks{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.navlinks a{color:#9ab6c0;font-size:13.3px;padding:5px 9px;border-radius:3px;text-decoration:none;white-space:nowrap}
+.navlinks a:hover{color:#fff;background:#13252e}
+.navlinks a.cur{color:#fff;background:#193440;font-weight:600}
+.navutil{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;
+  border-radius:99px;border:1px solid #283d46;background:#102129;color:#b4cdd5;cursor:pointer;text-decoration:none;
+}
+.pill:hover{background:#18303b;color:#fff;text-decoration:none}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:#5bb982}
+.pill.warn .dot{background:#e2a23f}
 
 /* ---------- header ---------- */
-header{background:var(--void);color:var(--paper);padding:48px 0 34px}
-header h1{font-size:clamp(36px,6vw,62px);line-height:.97;max-width:15ch}
-header p.sub{max-width:64ch;color:var(--ice-pale);margin:18px 0 0}
-.srcline{margin-top:24px;font-size:13.5px;color:#7e9aa4;border-top:1px solid var(--rule-d);padding-top:13px}
+header{background:var(--void);color:#eceff0;padding:34px 0 28px;
+  background-image:radial-gradient(ellipse at 82% 0%, rgba(74,139,160,.22), transparent 60%)}
+header h1{font-size:clamp(34px,5.2vw,58px);line-height:.97;max-width:16ch;color:#fff}
+header p.sub{max-width:68ch;color:var(--ice-pale);margin:14px 0 0;font-size:15.5px}
+.srcline{margin-top:20px;font-size:13px;color:#7e9aa4;border-top:1px solid var(--rule-d);padding-top:12px}
 .srcline a{color:var(--ice-pale)}
 
 /* ---------- map application ---------- */
-.app{background:var(--void);padding-bottom:40px}
+.app{background:var(--void);padding-bottom:36px}
 .appinner{max-width:1400px;margin:0 auto;padding:0 24px}
-.maprow{display:grid;grid-template-columns:290px 1fr;gap:0;
-  border:1px solid var(--rule-d);border-radius:2px;overflow:hidden;background:var(--panel)}
-#map{height:640px;min-height:420px}
-.side{background:var(--panel);color:var(--ice-pale);padding:20px 18px;overflow-y:auto;height:640px;
-  border-right:1px solid var(--rule-d);font-size:14px}
-.side h3{font-size:19px;color:var(--paper);margin:0 0 4px}
-.side .grp{margin:0 0 20px;padding:0 0 18px;border-bottom:1px solid var(--rule-d)}
-.side .grp:last-child{border-bottom:0}
-.side label{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;line-height:1.35}
-.side input[type=checkbox]{accent-color:var(--ice);width:15px;height:15px;flex:none}
-.side input[type=range]{width:100%;accent-color:var(--ice);margin:8px 0 2px}
-.rl{display:flex;justify-content:space-between;font-size:12.5px;color:#7e9aa4;margin-bottom:2px}
-.cap{font-size:12.5px;color:#7e9aa4;margin:6px 0 0}
-.swm{width:12px;height:12px;border-radius:2px;flex:none;display:inline-block}
-.dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
-button.rst{background:none;border:1px solid var(--rule-d);color:var(--ice-pale);
-  font:inherit;font-size:13px;padding:6px 12px;border-radius:2px;cursor:pointer;width:100%}
-button.rst:hover{border-color:var(--ice);color:var(--paper)}
-.counts{color:var(--paper);font-size:13.5px;line-height:1.7}
-.counts b{font-family:"Barlow Condensed";font-size:21px;font-weight:600}
-.basemap{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.basemap button{flex:1;min-width:64px;background:none;border:1px solid var(--rule-d);color:var(--ice-pale);
-  font:inherit;font-size:12.5px;padding:5px 4px;border-radius:2px;cursor:pointer}
-.basemap button[aria-pressed=true]{border-color:var(--ice);color:var(--paper);background:#16303b}
+.maprow{display:grid;grid-template-columns:310px 1fr;gap:0;
+  border:1px solid var(--rule-d);border-radius:3px;overflow:hidden;background:var(--panel)}
+#map{height:680px;min-height:440px;background:var(--panel)}
+.side{background:var(--panel);color:var(--ice-pale);padding:16px 16px 24px;overflow-y:auto;height:680px;
+  border-right:1px solid var(--rule-d);font-size:13.5px}
+.side h3{font-size:18px;color:#eceff0;margin:0 0 6px}
+.side .grp{margin:0 0 16px;padding:0 0 14px;border-bottom:1px solid var(--rule-d)}
+.side .grp:last-child{border-bottom:0;margin-bottom:0}
+.side label{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer;line-height:1.35}
+.side input[type=checkbox],.side input[type=radio]{accent-color:var(--ice);width:14px;height:14px;flex:none}
+.side input[type=range]{width:100%;accent-color:var(--ice);margin:6px 0 2px}
+.side select,.side input[type=search]{
+  width:100%;background:#132630;color:#eceff0;border:1px solid var(--rule-d);
+  border-radius:3px;padding:6px 8px;font:inherit;font-size:13px;margin-top:4px;
+}
+.side select:focus,.side input[type=search]:focus{outline:1px solid var(--ice-hi)}
+.sresults{margin-top:6px;max-height:175px;overflow-y:auto;border:1px solid var(--rule-d);border-radius:3px;background:#0c181e;display:none}
+.sresults button{
+  display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #1b2e37;
+  color:#dce8ec;padding:6px 8px;font:inherit;font-size:12.5px;cursor:pointer;
+}
+.sresults button:last-child{border-bottom:0}
+.sresults button:hover{background:#17303b}
+.sresults small{display:block;color:#7e9aa4;font-size:11px}
+.presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.presets button{
+  background:#132630;border:1px solid var(--rule-d);color:var(--ice-pale);
+  font:inherit;font-size:11.8px;padding:3px 7px;border-radius:3px;cursor:pointer;
+}
+.presets button:hover{border-color:var(--ice-hi);color:#fff}
+.rl{display:flex;justify-content:space-between;font-size:12px;color:#7e9aa4;margin-bottom:2px}
+.cap{font-size:12px;color:#7e9aa4;margin:6px 0 0;line-height:1.45}
+.swm{width:11px;height:11px;border-radius:2px;flex:none;display:inline-block}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.lineic{width:14px;height:2.5px;display:inline-block;flex:none;background:var(--melt)}
+button.rst{background:#132630;border:1px solid var(--rule-d);color:var(--ice-pale);
+  font:inherit;font-size:12.5px;padding:6px 10px;border-radius:3px;cursor:pointer;width:100%}
+button.rst:hover{border-color:var(--ice-hi);color:#fff}
+.btngrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.counts{color:#eceff0;font-size:13px;line-height:1.65;margin:0}
+.counts b{font-family:"Barlow Condensed";font-size:20px;font-weight:600}
+.basemap{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.basemap button{flex:1;min-width:60px;background:none;border:1px solid var(--rule-d);color:var(--ice-pale);
+  font:inherit;font-size:12px;padding:5px 4px;border-radius:3px;cursor:pointer}
+.basemap button[aria-pressed=true]{border-color:var(--ice);color:#fff;background:#16303b}
+
 /* map overlays */
 .maprel{position:relative}
-#info{position:absolute;right:14px;top:14px;width:266px;max-height:calc(100% - 28px);overflow-y:auto;
-  background:rgba(13,26,32,.94);color:var(--ice-pale);border:1px solid var(--rule-d);
-  padding:15px 16px;font-size:13.5px;display:none;border-radius:2px}
-#info h4{font-family:"Barlow Condensed";font-size:20px;color:var(--paper);margin:0 0 8px;font-weight:600}
+#info{
+  position:absolute;right:14px;top:14px;width:320px;max-height:calc(100% - 28px);overflow-y:auto;
+  background:rgba(13,26,32,.96);color:var(--ice-pale);border:1px solid var(--rule-d);
+  padding:15px 16px;font-size:13px;display:none;border-radius:3px;z-index:500;
+  box-shadow:0 12px 32px rgba(0,0,0,.45);
+}
+#info h4{font-family:"Barlow Condensed";font-size:21px;color:#fff;margin:0 22px 8px 0;font-weight:600;line-height:1.1}
 #info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}
 #info dt{color:#7e9aa4}
-#info dd{margin:0;color:var(--paper);text-align:right;font-variant-numeric:tabular-nums}
-#info .close{position:absolute;right:10px;top:8px;cursor:pointer;color:#7e9aa4;font-size:19px;line-height:1;
+#info dd{margin:0;color:#eceff0;text-align:right;font-variant-numeric:tabular-nums}
+#info .close{position:absolute;right:10px;top:8px;cursor:pointer;color:#7e9aa4;font-size:20px;line-height:1;
   background:none;border:0;padding:2px 5px}
-#info .note{margin-top:10px;padding-top:9px;border-top:1px solid var(--rule-d);color:#7e9aa4;font-size:12.5px}
+#info .close:hover{color:#fff}
+#info .note{margin-top:10px;padding-top:9px;border-top:1px solid var(--rule-d);color:#8aa4ae;font-size:12px;line-height:1.45}
+#info .spark{margin-top:10px;padding-top:9px;border-top:1px solid var(--rule-d)}
+#info .spark h5{margin:0 0 4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:#8aa4ae}
 .mapfail{padding:38px 34px;color:var(--ice-pale);max-width:52ch;font-size:14.5px}
-.mapfail h4{font-family:"Barlow Condensed";font-size:24px;color:var(--paper);margin:0 0 10px;font-weight:600}
+.mapfail h4{font-family:"Barlow Condensed";font-size:24px;color:#fff;margin:0 0 10px;font-weight:600}
 .mapfail code{background:#1b3540;color:var(--ice-hi);padding:1px 5px;border-radius:3px}
-#map{background:var(--panel)}
-.hint{position:absolute;left:14px;bottom:26px;background:rgba(13,26,32,.9);color:#9db6be;
-  border:1px solid var(--rule-d);padding:6px 11px;font-size:12.5px;border-radius:2px}
-@media(max-width:900px){
+.hint{position:absolute;left:14px;bottom:26px;background:rgba(13,26,32,.9);color:#a9c9d3;
+  border:1px solid var(--rule-d);padding:6px 11px;font-size:12.5px;border-radius:3px;z-index:450}
+@media(max-width:960px){
   .maprow{grid-template-columns:1fr}
   .side{height:auto;max-height:none;border-right:0;border-bottom:1px solid var(--rule-d)}
-  #map{height:470px}
-  #info{position:static;width:auto;margin:12px 0 0;max-height:none}
+  #map{height:480px}
+  #info{position:static;width:auto;margin:10px 0 0;max-height:none}
 }
 
 /* ---------- content sections ---------- */
-section{padding:46px 0;border-bottom:1px solid var(--rule)}
+section{padding:44px 0;border-bottom:1px solid var(--rule)}
 h2{font-size:31px;margin-bottom:6px}
 h3{font-size:21px}
-.lede{max-width:66ch;margin:0 0 24px;color:#3d5058}
+.lede{max-width:70ch;margin:0 0 22px;color:var(--muted)}
 .chart{width:100%;height:auto;display:block;margin:10px 0 4px}
-.ax{font:11px "IBM Plex Sans";fill:#6d8189}
-.axl{font:13px "IBM Plex Sans";fill:#17262b}
-.stats{display:flex;flex-wrap:wrap;gap:34px;margin:0 0 26px;padding:0;list-style:none}
-.stats li{min-width:116px}
-.big{font-size:40px;line-height:1;display:block;font-variant-numeric:tabular-nums}
-.stats .lab{font-size:13px;color:#5c7079}
-table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-th{text-align:left;font-weight:600;font-size:13px;color:#5c7079;padding:0 10px 7px 0;border-bottom:1.5px solid var(--ink)}
-td{padding:7px 10px 7px 0;border-bottom:1px solid var(--rule)}
+.ax{font:11px "IBM Plex Sans";fill:var(--muted)}
+.axl{font:13px "IBM Plex Sans";fill:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:28px 34px;margin:0 0 24px;padding:0;list-style:none}
+.stats li{min-width:120px}
+.big{font-size:38px;line-height:1;display:block;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stats .lab{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;font-size:12.5px;color:var(--muted);padding:0 10px 7px 0;border-bottom:1.5px solid var(--ink);white-space:nowrap}
+td{padding:7px 10px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
 td.n,th.n{text-align:right}
-.sub2{color:#8598a0;font-size:12.5px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:38px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}}
-.flag{background:#fbf3ef;border-left:4px solid var(--warn);padding:20px 22px;margin:22px 0}
+tr.clickrow{cursor:pointer}
+tr.clickrow:hover td{background:var(--card)}
+.scroll{max-height:420px;overflow:auto}
+.scroll thead th{position:sticky;top:0;background:var(--paper);z-index:2}
+.sub2{color:var(--muted);font-size:12.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:860px){.grid,.grid3,.grid4{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:15px}
+.card h4{margin:0 0 6px;font-family:"Barlow Condensed",sans-serif;font-size:19px;color:var(--ink)}
+.flag{background:var(--flag-bg);border-left:4px solid var(--warn);padding:18px 22px;margin:20px 0}
 .flag h3{color:var(--warn)}
-.key{font-size:13.5px;color:#5c7079;margin:10px 0 0}
+.flag.good{background:var(--flag-ok-bg);border-left-color:var(--ok)}
+.flag.good h3{color:var(--ok)}
+.key{font-size:13.5px;color:var(--muted);margin:10px 0 0}
 .sw{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:5px}
-code{font-size:13px;background:#e0e6e7;padding:1px 5px;border-radius:3px}
-.dl{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
-.dl a{display:inline-block;border:1px solid var(--ice);color:var(--ice);text-decoration:none;
-  padding:8px 14px;font-size:14px;border-radius:2px}
-.dl a:hover{background:var(--ice);color:#fff}
-footer{padding:38px 0 64px;font-size:14px;color:#5c7079}
+code{font-size:13px;background:var(--code);padding:1px 5px;border-radius:3px;color:var(--ink)}
+.tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:3px;border:1px solid var(--rule);color:var(--muted);background:var(--card);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
+.tag.warn{color:var(--warn);border-color:var(--warn)}
+.tag.ice{color:var(--ice);border-color:var(--ice)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:3px;overflow:hidden;margin-bottom:14px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:13px;padding:6px 12px;border:0;background:var(--card);color:var(--muted);cursor:pointer}
+.seg button + button{border-left:1px solid var(--rule)}
+.seg button.active{background:var(--ice);color:#fff;font-weight:600}
+.searchbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.searchbar input{flex:1 1 240px;padding:7px 10px;border:1px solid var(--rule);border-radius:3px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.dl{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 0}
+.dl a,.btn{display:inline-block;border:1px solid var(--ice);color:var(--ice);background:var(--card);text-decoration:none;
+  padding:7px 13px;font-size:13.5px;border-radius:3px;cursor:pointer;font-family:inherit}
+.dl a:hover,.btn:hover{background:var(--ice);color:#fff;text-decoration:none}
+.citebox{font:12px/1.5 ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:11px 13px;white-space:pre-wrap;word-break:break-word;margin-top:8px;color:var(--ink)}
+.litrow{padding:11px 0;border-bottom:1px solid var(--rule)}
+.litrow:last-child{border-bottom:0}
+.litrow h4{margin:0 0 4px;font-size:14.8px;font-family:"IBM Plex Sans",sans-serif;font-weight:600;color:var(--ink)}
+.litmeta{font-size:12.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#tip{
+  position:fixed;pointer-events:none;opacity:0;transition:opacity .08s;z-index:1200;
+  background:#0d1a20;color:#eceff0;border:1px solid #283d46;padding:8px 11px;border-radius:3px;
+  font-size:12.5px;max-width:260px;box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+.toast{position:fixed;bottom:18px;right:18px;background:#0d1a20;color:#fff;padding:8px 14px;border-radius:3px;font-size:13px;z-index:1300;opacity:0;pointer-events:none;transition:opacity .15s}
+.toast.show{opacity:1}
+footer{padding:36px 0 60px;font-size:13.5px;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 
+<nav class="topbar" aria-label="Site navigation">
+  <div class="topbar-in">
+    <a class="brand" href="index.html">Nepal Cryosphere</a>
+    <div class="navlinks">
+      <a href="index.html" class="cur">Map &amp; overview</a>
+      <a href="glaciers.html">Glaciers</a>
+      <a href="lakes.html">Glacial lakes</a>
+      <a href="#explorer">Explorer</a>
+      <a href="#updates">Updates &amp; research</a>
+      <a href="#download">Data</a>
+    </div>
+    <div class="navutil">
+      <a class="pill" id="syncPill" href="#updates"><span class="dot"></span><span id="syncTxt">Sync status</span></a>
+      <a class="pill" href="data/feed.xml">Atom feed</a>
+      <button class="pill" id="themeBtn" type="button">Dark mode</button>
+    </div>
+  </div>
+</nav>
+
 <header><div class="wrap">
   <h1>Nepal cryosphere inventory</h1>
-  <p class="sub">Every mapped glacier and glacial lake in Nepal, joined into one dataset: 4,480 glaciers holding 4,215 km&sup2; of ice, 1,429 lakes covering 81 km&sup2;, annual ice speed to 2025, and every recorded outburst flood. Open data, open pipeline, and explicit about what it cannot tell you.</p>
-  <p class="srcline">Glacier outlines <a href="https://nsidc.org/data/nsidc-0770/versions/7">RGI 7.0</a> &middot; Ice velocity <a href="https://nsidc.org/apps/itslive/">ITS_LIVE</a> &middot; Lakes <a href="https://doi.org/10.5281/zenodo.17948783">Kumar &amp; Vijay 2026</a> and <a href="https://zenodo.org/record/4275164">Hi-MAG</a> &middot; Floods HMAGLOFDB v4 &middot; Built 1 September 2026</p>
+  <p class="sub" id="heroSub">Every mapped glacier and glacial lake in Nepal, joined into one dataset with annual ice velocity to 2025, ICIMOD 2020 ice thickness &amp; volume, and georeferenced outburst floods.</p>
+  <p class="srcline" id="srcLine">Glacier outlines <a href="https://nsidc.org/data/nsidc-0770/versions/7">RGI 7.0</a> &amp; <a href="https://doi.org/10.26066/rds.1973447">ICIMOD 2020</a> &middot; Ice velocity <a href="https://nsidc.org/apps/itslive/">ITS_LIVE</a> &middot; Lakes <a href="https://doi.org/10.5281/zenodo.17948783">Kumar &amp; Vijay 2026</a> &amp; <a href="https://zenodo.org/record/4275164">Hi-MAG</a> &middot; Floods <a href="https://doi.org/10.26066/RDS.1973283">HMAGLOFDB v4</a></p>
 </div></header>
 
 <div class="app"><div class="appinner">
@@ -130,11 +239,33 @@ footer{padding:38px 0 64px;font-size:14px;color:#5c7079}
     </div>
 
     <div class="grp">
+      <h3>Search &amp; zoom</h3>
+      <input type="search" id="mapSearch" placeholder="Glacier, RGI ID, lake, GLOF, district...">
+      <div class="sresults" id="sResults"></div>
+      <div class="presets" id="presets">
+        <button type="button" data-z="all">All Nepal</button>
+        <button type="button" data-z="khumbu">Khumbu</button>
+        <button type="button" data-z="langtang">Langtang</button>
+        <button type="button" data-z="manang">Annapurna</button>
+        <button type="button" data-z="kanch">Kanchenjunga</button>
+        <button type="button" data-z="dolpa">Dolpa / West</button>
+      </div>
+    </div>
+
+    <div class="grp">
+      <h3>Region filter</h3>
+      <select id="fProv"><option value="">All provinces (7)</option></select>
+      <select id="fDist"><option value="">All glaciated districts (24)</option></select>
+    </div>
+
+    <div class="grp">
       <h3>Layers</h3>
       <label><input type="checkbox" id="lyrG" checked><span class="swm" style="background:#4a8ba0"></span> Glaciers (RGI 7.0, ~1999)</label>
-      <label><input type="checkbox" id="lyrI"><span class="swm" style="background:#b9d4de;border:1px solid #4a8ba0"></span> ICIMOD outlines (2020)</label>
-      <label><input type="checkbox" id="lyrL" checked><span class="swm" style="background:#2f6f8f"></span> Glacial lakes</label>
-      <label><input type="checkbox" id="lyrF" checked><span class="dot" style="background:#c99230"></span> Recorded outburst floods</label>
+      <label><input type="checkbox" id="lyrI"><span class="swm" style="background:#b9d4de;border:1px solid #4a8ba0"></span> ICIMOD 2020 outlines (clickable)</label>
+      <label><input type="checkbox" id="lyrL" checked><span class="swm" style="background:#2f6f8f"></span> Glacial lakes (2022)</label>
+      <label><input type="checkbox" id="lyrF" checked><span class="dot" style="background:#c99230"></span> Recorded outburst floods (58)</label>
+      <label><input type="checkbox" id="lyrR"><span class="lineic"></span> GLOF runout paths (53)</label>
+      <label><input type="checkbox" id="lyrP"><span class="swm" style="background:none;border:1px dashed #7fc0d4"></span> Province boundaries (OSM)</label>
     </div>
 
     <div class="grp">
@@ -150,7 +281,7 @@ footer{padding:38px 0 64px;font-size:14px;color:#5c7079}
       <div class="rl"><span>Minimum area</span><span id="gaLab">0 km&sup2;</span></div>
       <input type="range" id="gArea" min="0" max="50" step="0.5" value="0">
       <label><input type="checkbox" id="gNepal" checked> Only glaciers centred in Nepal</label>
-      <label><input type="checkbox" id="gLakeOnly"> Only glaciers with a margin lake</label>
+      <label><input type="checkbox" id="gLakeOnly"> Only glaciers with a 2020 margin lake</label>
       <label><input type="checkbox" id="gVok"> Only where speed is measurable</label>
     </div>
 
@@ -163,7 +294,8 @@ footer{padding:38px 0 64px;font-size:14px;color:#5c7079}
       <label><input type="checkbox" id="lUnc" checked> Unconnected</label>
       <label><input type="checkbox" id="lUnm" checked> Not matched to Hi-MAG</label>
       <label><input type="checkbox" id="lExp"> Only lakes that expanded</label>
-      <p class="cap">Lake fill shows area change 2016&ndash;17 &rarr; 2022&ndash;24:
+      <label><input type="checkbox" id="lLost"> Only lakes that lost contact since 1999</label>
+      <p class="cap">Lake fill shows 2016&ndash;17 &rarr; 2022&ndash;24 change:
         <span class="dot" style="background:#2c7a4b"></span> expanding
         <span class="dot" style="background:#3d6b80"></span> stable
         <span class="dot" style="background:#a5372c"></span> shrinking
@@ -179,56 +311,64 @@ footer{padding:38px 0 64px;font-size:14px;color:#5c7079}
       </div>
     </div>
 
-    <div class="grp"><button class="rst" id="reset">Reset all filters</button></div>
+    <div class="grp">
+      <button class="rst" id="reset" type="button">Reset all filters</button>
+      <div class="btngrid">
+        <button class="rst" id="copyViewBtn" type="button">Copy view link</button>
+        <button class="rst" id="expGeoBtn" type="button">Export GeoJSON</button>
+      </div>
+    </div>
   </div>
 
   <div class="maprel">
     <div id="map"></div>
     <div id="info"><button class="close" id="infoClose" aria-label="Close">&times;</button><div id="infoBody"></div></div>
-    <div class="hint" id="hint">Click a glacier or lake for detail</div>
+    <div class="hint" id="hint">Click any glacier, lake, ICIMOD 2020 outline, or GLOF for details &amp; time series</div>
   </div>
 </div>
 </div></div>
 
 <section><div class="wrap">
   <h2>The two inventories, side by side</h2>
-  <p class="lede">Ice and water occupy different elevations. Glacier area peaks between 5,000 and 6,200 m; lakes cluster about a thousand metres lower, on and beyond the debris-covered tongues. The gap between the two curves is where outburst floods start.</p>
+  <p class="lede">Ice and water occupy different elevations. Glacier area peaks between 5,000 and 6,200 m; lakes cluster about a thousand metres lower, on and beyond debris-covered tongues. See the dedicated <a href="glaciers.html">Glaciers</a> and <a href="lakes.html">Glacial lakes</a> deep-dive pages for full breakdowns.</p>
   <div id="cHyps"></div>
-  <p class="key"><span class="sw" style="background:#4a8ba0"></span>glacier area per 50 m band &nbsp; <span class="sw" style="background:#c99230"></span>lake area per 100 m band (scaled &times;20 for visibility)</p>
+  <p class="key"><span class="sw" style="background:#4a8ba0"></span>glacier area per 50 m band &nbsp; <span class="sw" style="background:#c99230"></span>lake area per 100 m band (scaled &times;20 for visibility). Hover any bar for exact values.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Glacier ice volume by river basin (ICIMOD 2020)</h2>
+  <p class="lede">ICIMOD's 2020 inventory supplies modelled ice thickness and volume for <strong id="icN"></strong> glaciers centred in Nepal — holding <strong id="icVol"></strong> km&sup3; of stored ice. Notice how Karnali holds the most glaciers (1,720), yet Koshi holds nearly double Karnali's ice volume because eastern Himalayan tongues are substantially thicker.</p>
+  <div id="cBasins"></div>
+  <table style="margin-top:16px">
+    <thead><tr><th>Major River Basin</th><th class="n">Glaciers (2020)</th><th class="n">Ice area (km&sup2;)</th><th class="n">Modelled reserve (km&sup3;)</th><th class="n">Median thickness (m)</th></tr></thead>
+    <tbody id="tBasins"></tbody>
+  </table>
+  <p class="key">Source: ICIMOD (2026) HKH 2020 glacier outlines clipped to Nepal (<code>data/icimod_hkh_glaciers_2020_nepal.gpkg</code>). Toggle <em>ICIMOD 2020 outlines</em> on the map above and click any glacier to inspect its individual modelled thickness and reserve.</p>
 </div></section>
 
 <section><div class="wrap">
   <h2>Lakes touching ice are the ones growing</h2>
-  <p class="lede">Share of lakes that expanded between 2016&ndash;17 and 2022&ndash;24, grouped by distance to the nearest mapped glacier. Lakes at the ice margin expand around three times as often as detached ones, and the gradient is monotonic. Across all assessable lakes the net area gain is <b id="netpct"></b>, close to the 5.5% the source study reports for High Mountain Asia as a whole.</p>
+  <p class="lede">Share of lakes that expanded between 2016&ndash;17 and 2022&ndash;24, grouped by distance to the nearest <strong>2020 ICIMOD glacier margin</strong>. Lakes touching 2020 ice expand over ten times as often as detached ones beyond 5 km, and the gradient is strictly monotonic. Across all <span id="nAssessed"></span> assessable lakes, net area gain is <b id="netpct"></b>.</p>
   <div id="cContact"></div>
-  <p class="key">Expansion means a gain above both 0.005 km&sup2; and the source study's own area uncertainty. Lakes under 0.01 km&sup2;, or with fewer than three cloud-free images in either period, are not assessed.</p>
+  <p class="key">Expansion means a gain above both 0.005 km&sup2; and the source study's uncertainty. Lakes under 0.01 km&sup2; or with fewer than three cloud-free images per period are not assessed.</p>
 </div></section>
 
 <section><div class="wrap">
   <h2>Retreat, measured rather than inferred</h2>
-  <p class="lede">RGI 7.0's Nepal outlines have a median source year of 1999. Adding ICIMOD's 2020 outlines for the same glaciers turns what was a caveat into a measurement: <strong id="c99"></strong> lakes touch the 1999 ice margin, but only <strong id="c20"></strong> touch the 2020 one. <strong id="clost"></strong> lakes have been left behind by a retreating terminus in between.</p>
+  <p class="lede">RGI 7.0's Nepal outlines have a median source year of 1999. Pairing them with ICIMOD's 2020 outlines turns a caveat into a direct measurement: <strong id="c99"></strong> lakes touch the 1999 ice margin, but only <strong id="c20"></strong> touch the 2020 margin — <strong id="clost"></strong> lakes have been left behind by a retreating terminus.</p>
   <ul class="stats">
     <li><span class="big" id="s99"></span><span class="lab">lakes at the 1999 margin</span></li>
     <li><span class="big" id="s20"></span><span class="lab">at the 2020 margin</span></li>
-    <li><span class="big" id="sin"></span><span class="lab">once inside mapped ice, now beyond it</span></li>
+    <li><span class="big" id="sin"></span><span class="lab">once inside 1999 ice, now beyond it</span></li>
     <li><span class="big" id="sic"></span><span class="lab">km&sup2; mapped by ICIMOD in 2020</span></li>
   </ul>
-  <p class="lede">The earlier version of this page inferred retreat from 216 lakes sitting inside polygons RGI still called glacier. With 2020 outlines that inference is replaced by a direct count: <span id="sin2"></span> of those lakes now lie outside the mapped ice entirely, a median of 234 m beyond it. The rest remain within the 2020 glacier and are genuine supraglacial or embayed lakes.</p>
-  <div class="flag" style="border-left-color:#2c7a4b;background:#eff5f1">
-    <h3 style="color:#2c7a4b">The correction sharpens the signal rather than blurring it</h3>
-    <p>Judged against the 1999 margin, 32.9% of ice-contact lakes were expanding against 8.9% of detached ones. Judged against 2020, it is <strong>46.4% against 4.0%</strong> at the far end, and the gradient with distance is now monotonic where before it flattened out.</p>
-    <p>That matters as evidence. A mapping artefact between two independently produced inventories would be expected to scatter lakes between the classes and wash the contrast out. Instead the contact group became markedly more distinct, which is what you would expect if the 1999 classification had been diluted by lakes whose glacier had already pulled away.</p>
+  <div class="flag good">
+    <h3>The 2020 correction sharpens the expansion signal</h3>
+    <p>Judged against the 1999 margin, 32.9% of ice-contact lakes expanded against 6.9% beyond 5 km. Judged against 2020, it sharpens to <strong>46.4% against 4.0%</strong>, and the gradient becomes strictly monotonic — confirming the 1999 class had been diluted by lakes whose glacier had already pulled away.</p>
   </div>
-  <p class="key">Ice contact means within 60 m of the mapped margin, about two Sentinel-2 pixels. Both fields ship: <code>dist_to_rgi1999_m</code> and <code>dist_to_ice2020_m</code>, with <code>ice_contact_2020</code> as the flag to use.</p>
-</div></section>
-
-<section><div class="wrap">
-  <h2>What the two inventories cannot tell you</h2>
   <div class="flag">
-    <h3>Do not difference RGI and ICIMOD to get glacier change</h3>
-    <p>It is tempting: RGI maps 4,215 km&sup2; of ice in Nepal around 1999 and ICIMOD maps <span id="icarea"></span> km&sup2; in 2020, which looks like a 16.5% loss. Almost none of that gap is the differing minimum mapping area &mdash; only 1.1 km&sup2; of RGI's Nepal ice sits below ICIMOD's 0.02 km&sup2; threshold.</p>
-    <p>The problem is that the two disagree in <em>both</em> directions. 1,009 km&sup2; of RGI ice is absent from ICIMOD 2020, but 1,388 km&sup2; of ICIMOD ice is absent from RGI &mdash; more than the apparent loss itself. Different analysts, imagery, and treatment of debris-covered tongues and tributary splits all contribute, and none of it separates cleanly from real change. Only 76% of RGI's ice is mapped as ice by both.</p>
-    <p>A defensible change figure needs one methodology applied consistently. ICIMOD's publication contains exactly that &mdash; 1990, 2000, 2010 and 2020 layers from the same pipeline &mdash; but only the 2020 layer is included here. With the other three, this section becomes a real measurement.</p>
+    <h3>Do not difference RGI 7.0 and ICIMOD 2020 to get glacier change</h3>
+    <p>RGI maps 4,215 km&sup2; around 1999 and ICIMOD maps <span id="icarea"></span> km&sup2; in 2020, but the two inventories disagree in <em>both</em> directions: 1,009 km&sup2; of RGI ice is absent from ICIMOD, and 1,388 km&sup2; of ICIMOD ice is absent from RGI. Only 76% of RGI ice is mapped by both. A defensible area-change estimate requires one consistent pipeline across epochs (such as ICIMOD's full 1990/2000/2010/2020 series).</p>
   </div>
 </div></section>
 
@@ -236,147 +376,191 @@ footer{padding:38px 0 64px;font-size:14px;color:#5c7079}
   <h2>What this data cannot tell you</h2>
   <div class="flag">
     <h3>There is no usable ice-velocity trend here</h3>
-    <p>Comparing glacier speed in 2000&ndash;2009 against 2016&ndash;2024 gives a median slowdown of about 46%, with 96% of glaciers apparently slowing. It is an artefact and should not be published.</p>
-    <p>Speed is the hypotenuse of two velocity components, so it cannot go below zero and random error pushes it <em>upward</em>. Early years rest on a handful of satellite image pairs; recent years rest on thousands. As the error collapsed, apparent speed fell with it. Median signal-to-noise across Nepal is <b id="snrE"></b> in the 2000s against <b id="snrL"></b> today &mdash; the older velocities sit at the noise floor.</p>
-    <p>Filtering for high early signal-to-noise makes it worse, not better: it selects the glaciers noise happened to inflate, so regression to the mean reproduces the same slowdown. <code>velocity_change_interpretable</code> is set to false for every glacier.</p>
+    <p>Comparing glacier speed in 2000&ndash;2009 against 2016&ndash;2024 gives an apparent median slowdown of ~46%. It is an artefact of measurement error collapsing as Sentinel-2/Landsat-8 image-pair counts surged from tens to thousands. Because speed is positive-definite, noise biases early years upward (median SNR <b id="snrE"></b> in the 2000s vs <b id="snrL"></b> today). <code>velocity_change_interpretable</code> is <code>False</code> for every glacier.</p>
   </div>
   <div id="cDiag"></div>
-  <p class="key"><span class="sw" style="background:#4a8ba0"></span>median image pairs per year (log scale) &nbsp; <span class="sw" style="background:#a5372c"></span>median velocity error, m/yr &nbsp;&mdash; shaded band is the epoch used for current speed</p>
-  <p class="key">This is a statement about this dataset processed this way, not about Himalayan glaciers. Published work on High Mountain Asia velocity trends has not been verified here; check it independently.</p>
-</div></section>
+  <p class="key"><span class="sw" style="background:#4a8ba0"></span>median image pairs per year (log scale) &nbsp; <span class="sw" style="background:#a5372c"></span>median velocity error, m/yr &nbsp;&mdash; shaded band is 2016&ndash;2024 current-speed epoch. Hover any year for figures.</p>
 
-<section><div class="wrap">
-  <h2>Do lakes make their glaciers flow faster?</h2>
-  <p class="lede">Elsewhere, lake-terminating glaciers often flow faster than land-terminating ones. This data does not show that for Nepal. Raw medians suggest contact-lake glaciers are faster &mdash; 2.11 against 1.81 m/yr &mdash; but that reverses once you compare like with like, because glaciers with lakes are systematically larger.</p>
+  <h3 style="margin-top:30px">Do lakes make their glaciers flow faster?</h3>
+  <p class="lede" style="margin-bottom:14px">Raw medians suggest contact-lake glaciers move faster (2.11 vs 1.81 m/yr), but that reverses under size matching because lake-terminating glaciers are systematically larger.</p>
   <table><thead><tr><th>Glacier size, km&sup2;</th><th class="n">Median m/yr with margin lake</th><th class="n">Median m/yr without</th></tr></thead><tbody id="tSpd"></tbody></table>
-  <p class="key">Read this as an absence of evidence, not evidence of absence: samples are small, Nepal's glaciers are slow and heavily debris-covered, and a glacier-wide mean speed is a blunt instrument for a terminus process.</p>
+</div></section>
+
+<section id="explorer"><div class="wrap">
+  <h2>Interactive record explorer</h2>
+  <p class="lede">Browse Nepal's largest glaciers, largest and fastest-expanding glacial lakes, and all 58 georeferenced outburst floods. Click any row to fly straight to that feature on the map above.</p>
+  <div class="seg" id="expTabs">
+    <button type="button" data-e="glaciers" class="active">Largest glaciers (50)</button>
+    <button type="button" data-e="lakes">Largest lakes (50)</button>
+    <button type="button" data-e="expanding">Fastest-expanding lakes (30)</button>
+    <button type="button" data-e="glofs">Nepal GLOFs (58)</button>
+  </div>
+  <div class="searchbar"><input type="search" id="expQ" placeholder="Filter rows by name, ID, district, basin, type..."></div>
+  <div class="scroll"><table id="expTab"></table></div>
 </div></section>
 
 <section><div class="wrap">
-  <h2>By province</h2>
+  <h2>By province &amp; district</h2>
   <table><thead><tr><th>Province</th><th class="n">Glaciers</th><th class="n">Ice km&sup2;</th><th class="n">Lakes</th><th class="n">Lake km&sup2;</th><th class="n">Floods</th></tr></thead><tbody id="tProv"></tbody></table>
-  <p class="key">Assigned by point-in-polygon against OpenStreetMap administrative boundaries — the representative point of each glacier, the centroid of each lake. Recorded floods are HMAGLOFDB v4 events matched to a lake within 3 km. Province totals cover the 4,480 glaciers centred in Nepal; the 190 whose centre falls outside the border are unassigned by design.</p>
+  <p class="key" id="provKey"></p>
 
-  <h2 style="margin-top:38px">By district</h2>
-  <p class="lede">Nepal's ice is concentrated in a handful of the 77 districts. Manang, Taplejung, Solukhumbu and Dolpa alone hold about 40% of it.</p>
-  <table><thead><tr><th>District</th><th class="n">Glaciers</th><th class="n">Ice km&sup2;</th><th class="n">Lakes</th><th class="n">Lake km&sup2;</th></tr></thead><tbody id="tDist"></tbody></table>
-  <p class="key">Fifteen districts with the most ice, of 24 that hold any.</p>
+  <h3 style="margin-top:34px">Top glaciated districts (clean OSM names)</h3>
+  <p class="lede" style="margin-bottom:14px">Manang, Taplejung, Solukhumbu and Dolpa alone hold roughly 40% of Nepal's glacier ice.</p>
+  <div class="scroll"><table id="tDist"></table></div>
 </div></section>
 
-<section><div class="wrap">
-  <h2>Read this before using the data</h2>
+<section id="updates"><div class="wrap">
+  <h2>Upstream sync, GLOF cross-check &amp; recent Nepal cryosphere research</h2>
+  <p class="lede">A weekly GitHub Actions workflow monitors every upstream inventory (ICIMOD RDS, Zenodo, and OpenAlex), checks for new releases, reconciles Nepal GLOFs against L&uuml;tzow et al.'s Global GLOF Database, and refreshes peer-reviewed literature automatically.</p>
+
+  <div class="grid4" id="syncCards"></div>
+
+  <div class="card" id="crossBox" style="margin-top:18px">
+    <h4>Nepal GLOF cross-inventory check: HMAGLOFDB v4 vs. L&uuml;tzow et al. v4.2</h4>
+    <p class="key" id="crossMeta" style="margin:0 0 10px"></p>
+    <div class="scroll" style="max-height:240px"><table id="crossTab"></table></div>
+  </div>
+
+  <div class="card" id="litBox" style="margin-top:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+      <div>
+        <h4 style="margin:0">Recent peer-reviewed Nepal &amp; Himalaya cryosphere papers</h4>
+        <p class="key" id="litMeta" style="margin:2px 0 0"></p>
+      </div>
+      <div class="seg" id="litSeg" style="margin:0">
+        <button type="button" data-f="nepal" class="active">Nepal-focused</button>
+        <button type="button" data-f="all">All Himalaya</button>
+      </div>
+    </div>
+    <div id="litList"></div>
+  </div>
+</div></section>
+
+<section id="download"><div class="wrap">
+  <h2>Read this before using the data &amp; downloads</h2>
   <div class="grid">
     <div>
-      <h3>Outlines are two decades old</h3>
-      <p class="key">RGI 7.0 source imagery for Nepal spans 1992&ndash;2010, median 1999. Sampling 2024 velocity inside a 1999 outline includes ground that has since deglaciated, biasing glacier-wide means low. The inventory is not a current map of ice extent.</p>
-      <h3 style="margin-top:22px">Two definitions of &ldquo;in Nepal&rdquo;</h3>
-      <p class="key">4,679 glaciers intersect the border; 4,480 have their representative point inside it. Headline figures use the second. The first pulls in Tibetan glaciers such as Rongbuk that are under 2% inside Nepal. Both are in the files, with <code>frac_within_nepal</code>.</p>
-      <h3 style="margin-top:22px">The border itself is contested</h3>
-      <p class="key">The Kalapani&ndash;Limpiyadhura area in the northwest is disputed between Nepal and India. This build follows the geoBoundaries gbOpen ADM0 line; a different boundary changes far-western counts.</p>
+      <h3>Key caveats</h3>
+      <p class="key"><strong>Outlines are ~20 years old:</strong> RGI 7.0 median imagery year is 1999; use <code>ice_contact_2020</code> for current lake-ice contact.</p>
+      <p class="key"><strong>This is not a hazard ranking:</strong> No PDGL or danger score is computed — dam geometry, freeboard, ice cores, and downstream exposure are not in these sources.</p>
+      <p class="key"><strong>Small lakes are under-counted:</strong> ~25% detection below 5,400 m&sup2; against ~96% above 20,000 m&sup2;.</p>
+      <p class="key"><strong>Disputed border:</strong> Kalapani&ndash;Limpiyadhura follows geoBoundaries gbOpen ADM0 (commit <code>9469f09</code>).</p>
     </div>
     <div>
-      <h3>This is not a hazard ranking</h3>
-      <p class="key">There is no danger score, deliberately. Judging whether a lake is likely to burst needs moraine dam geometry, freeboard, ice content in the dam, slope stability above the lake, and downstream exposure. None of that is in these sources. The inventory supplies the objective ingredients and stops. A composite index built only from area, growth and ice contact would look authoritative and mean very little.</p>
-      <h3 style="margin-top:22px">Small lakes are under-counted</h3>
-      <p class="key">The lake source reports detection near 96% for lakes of 20,000&ndash;100,000 m&sup2; and 100% above that, but roughly 25% below 5,400 m&sup2;. Small lakes have caused destructive floods, so do not read the count of tiny lakes as complete.</p>
-      <h3 style="margin-top:22px">RGI cannot identify lake-terminating glaciers</h3>
-      <p class="key">Every glacier in RGI region 15 carries <code>term_type = 9</code>, unassigned. That gap is why the lake inventory exists: matching lakes back to outlines supplies the flag RGI does not.</p>
+      <h3>Web &amp; machine-readable exports (CC BY 4.0)</h3>
+      <div class="dl">
+        <a href="data/glaciers.geojson" download>glaciers.geojson</a>
+        <a href="data/lakes.geojson" download>lakes.geojson</a>
+        <a href="data/icimod2020.geojson" download>icimod2020.geojson</a>
+        <a href="data/glof.geojson" download>glof.geojson</a>
+        <a href="data/glof_runouts.geojson" download>glof_runouts.geojson</a>
+        <a href="data/provinces.geojson" download>provinces.geojson</a>
+        <a href="data/summary.json" download>summary.json</a>
+        <a href="data/feed.xml" download>feed.xml (Atom)</a>
+      </div>
+      <p class="key">Full-resolution GeoPackages &amp; Parquet time series (172,905 glacier-years; 6,724 lake-years): <a href="https://github.com/prazg/Nepal_Cryosphere_Inventory/tree/main/data" target="_blank" rel="noopener">github.com/prazg/Nepal_Cryosphere_Inventory/data &nearr;</a></p>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:24px">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="font-size:18px">Citation</h3>
+        <button class="btn" type="button" id="copyApa" style="padding:4px 10px;font-size:12.5px">Copy</button>
+      </div>
+      <div class="citebox" id="citeApa"></div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="font-size:18px">BibTeX</h3>
+        <button class="btn" type="button" id="copyBib" style="padding:4px 10px;font-size:12.5px">Copy</button>
+      </div>
+      <div class="citebox" id="citeBib"></div>
     </div>
   </div>
 </div></section>
 
-<section><div class="wrap">
-  <h2>Get the data</h2>
-  <p class="lede">Everything is CC-BY-4.0 and rebuildable from source with the pipeline in this repository. The map above uses simplified geometry for speed; the files below are full resolution.</p>
-  <div class="dl">
-    <a href="data/glaciers.geojson" download>glaciers.geojson (simplified)</a>
-    <a href="data/lakes.geojson" download>lakes.geojson (simplified)</a>
-    <a href="data/glof.geojson" download>glof.geojson</a>
-    <a href="data/summary.json" download>summary.json</a>
-  </div>
-  <p class="key">Full-resolution GeoPackages, the annual velocity and lake-area series, and the data dictionaries are in the <code>data/</code> directory of the repository.</p>
-</div></section>
+<footer><div class="wrap" id="footTxt"></div></footer>
 
-<footer><div class="wrap">
-  <p>Built from RGI Consortium (2023) NSIDC-0770; ITS_LIVE (NASA MEaSUREs); Kumar &amp; Vijay (2026) Zenodo 17948783; Chen et al. (2021) Zenodo 4275164; Shrestha et al. (2023) HMAGLOFDB; geoBoundaries gbOpen. None of these endorses this build. Administrative boundaries &copy; OpenStreetMap contributors, ODbL. Basemaps &copy; Esri and contributors, &copy; OpenTopoMap and OpenStreetMap contributors.</p>
-</div></footer>
+<div id="tip"></div>
+<div class="toast" id="toast"></div>
 
-<!-- Headline figures and chart series. Loaded as a script rather than fetched,
-     so the page still works where relative fetch is blocked (file:// URLs and
-     some sandboxed previews). Regenerated by nepal_glaciers/step5_web.py. -->
 <script src="data/summary.js"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script>
-/* Leaflet is vendored here, so the map needs no CDN and — unlike WebGL map
-   libraries — no Web Worker, which means it also runs inside sandboxed
-   previews that forbid blob-URL workers. CDN fallback only if the local copy
-   is missing. If every source fails the page still renders without the map. */
-if (typeof L === 'undefined') {
-  var FALLBACKS = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
-                   'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'];
-  for (var i = 0; i < FALLBACKS.length && typeof L === 'undefined'; i++) {
-    try {
-      var rq = new XMLHttpRequest();
-      rq.open('GET', FALLBACKS[i], false);
-      rq.send(null);
-      if (rq.status === 200) { (0, eval)(rq.responseText); }
-    } catch (e) { /* blocked or offline; try the next */ }
-  }
-}
-</script>
-<script>
 const NA = '\u2014';
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const linkify = s => esc(s).replace(/(https?:\/\/[^\s;,)]+)/g, u=>`<a href="${u}" target="_blank" rel="noopener" style="color:#7fc0d4">${u}</a>`);
 
-/* Basemaps. All three are third-party raster services with their own usage
-   policies and no service guarantee to this project. Swap them here. */
+const tip = $('tip');
+function showTip(ev, html){
+  tip.innerHTML = html;
+  tip.style.left = Math.max(8, Math.min(ev.clientX+14, window.innerWidth-275)) + 'px';
+  tip.style.top = Math.max(8, Math.min(ev.clientY-12, window.innerHeight-110)) + 'px';
+  tip.style.opacity = 1;
+}
+function hideTip(){ tip.style.opacity = 0; }
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ---- theme toggle ---- */
+function setTheme(th){
+  document.documentElement.setAttribute('data-theme', th);
+  $('themeBtn').textContent = th==='dark' ? 'Light mode' : 'Dark mode';
+  try{ localStorage.setItem('nci_theme', th); }catch(e){}
+}
+try{ if(localStorage.getItem('nci_theme')==='dark') setTheme('dark'); }catch(e){}
+$('themeBtn').onclick = () => setTheme(document.documentElement.getAttribute('data-theme')==='dark' ? 'light' : 'dark');
+
+/* ---- Leaflet map setup ---- */
 const BASES = {
-  relief:{url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}',
-          attr:'Tiles &copy; Esri, USGS, NOAA'},
-  topo:  {url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-          attr:'&copy; OpenTopoMap, &copy; OpenStreetMap contributors'},
-  sat:   {url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-          attr:'Tiles &copy; Esri, Maxar, Earthstar Geographics'}
+  relief:{url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}', attr:'Tiles &copy; Esri, USGS, NOAA'},
+  topo:  {url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', attr:'&copy; OpenTopoMap, &copy; OpenStreetMap contributors'},
+  sat:   {url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attr:'Tiles &copy; Esri, Maxar, Earthstar Geographics'}
+};
+const PRESETS = {
+  all: [[26.3,80.0],[30.5,88.3]],
+  khumbu: [[27.68,86.52],[28.12,87.15]],
+  langtang: [[28.05,85.22],[28.42,85.85]],
+  manang: [[28.42,83.62],[28.95,84.62]],
+  kanch: [[27.45,87.62],[27.95,88.22]],
+  dolpa: [[28.75,80.80],[30.35,83.45]]
 };
 const CHANGE = {expanding:'#2c7a4b', stable:'#3d6b80', shrinking:'#a5372c', 'not assessed':'#5c7079'};
 const HIDDEN = {opacity:0, fillOpacity:0};
+const REMOTE = 'https://prazg.github.io/Nepal_Cryosphere_Inventory/';
 
 const MAP_OK = (typeof L !== 'undefined');
-let map=null, baseLayer=null, gLayer=null, lLayer=null, fLayer=null, iLayer=null, canvas=null;
-let DATA={}, gCol='v', selG='', selL='';
+let map=null, baseLayer=null, gLayer=null, lLayer=null, fLayer=null, rLayer=null, iLayer=null, pLayer=null, canvas=null;
+let DATA={}, VEL_TS=null, LAKE_TS=null, gCol='v', selG='', selL='';
+const G_INDEX = new Map(), L_INDEX = new Map();
 
-const $ = id => document.getElementById(id);
-
-function mapUnavailable(){
-  $('map').innerHTML='<div class="mapfail"><h4>The map could not start</h4>'+
-    '<p>The Leaflet library did not load. That usually means this page is being viewed '+
-    'inside a sandbox that blocks scripts, or <code>vendor/leaflet/</code> is missing '+
-    'from this copy of the repository.</p>'+
-    '<p>Everything below still works \u2014 the charts, tables and figures do not need the map. '+
-    'To get the map, serve the folder over HTTP: <code>cd docs &amp;&amp; python -m http.server 8000</code>, '+
-    'then open <code>http://localhost:8000</code>.</p></div>';
-  $('hint').style.display='none';
-  const side=document.querySelector('.side'); if(side) side.style.opacity='.45';
-}
-
-if (MAP_OK) {
-  // Canvas renderer: a few thousand polygons are far too many for SVG.
-  canvas = L.canvas({padding:0.3});
-  map = L.map('map', {renderer:canvas, center:[28.5,84.2], zoom:7,
-                      minZoom:6, maxZoom:14, preferCanvas:true, worldCopyJump:false});
-  setBase('relief');
-} else {
-  mapUnavailable();
+function loadJSON(name){
+  return fetch('data/'+name)
+    .then(r=>{ if(!r.ok) throw 0; return r.json(); })
+    .catch(()=> fetch(REMOTE+'data/'+name).then(r=>{ if(!r.ok) throw new Error(name); return r.json(); }));
 }
 
 function setBase(b){
+  if(!MAP_OK) return;
   if(baseLayer) map.removeLayer(baseLayer);
-  baseLayer = L.tileLayer(BASES[b].url, {attribution:BASES[b].attr, maxZoom:14,
-                                         subdomains:'abc', crossOrigin:true});
+  baseLayer = L.tileLayer(BASES[b].url, {attribution:BASES[b].attr, maxZoom:14, subdomains:'abc', crossOrigin:true});
   baseLayer.addTo(map);
   if(baseLayer.bringToBack) baseLayer.bringToBack();
 }
 
-/* ---- styling ---- */
+if (MAP_OK) {
+  canvas = L.canvas({padding:0.3});
+  map = L.map('map', {renderer:canvas, center:[28.5,84.2], zoom:7, minZoom:6, maxZoom:14, preferCanvas:true, worldCopyJump:false});
+  setBase('relief');
+} else {
+  $('map').innerHTML='<div class="mapfail"><h4>Map library unavailable</h4><p>Serve <code>docs/</code> over HTTP (<code>make serve</code>) to load the interactive Leaflet map. All charts, tables, and summaries below still work.</p></div>';
+  $('hint').style.display='none';
+}
+
 function rampV(v,ok){
   if(!ok) return '#6b7d84';
   const s=[[0,'#cfe3ea'],[2,'#8fbccc'],[5,'#4a8ba0'],[12,'#2b6076'],[25,'#16323f']];
@@ -389,20 +573,15 @@ function rampA(a){
   return s[0][1];
 }
 function styleG(p){
-  const c = gCol==='v'    ? rampV(p.v, p.vok===1)
-          : gCol==='lake' ? (p.lake===1?'#c99230':'#5f8a99')
-          :                 rampA(p.g_km2);
+  const c = gCol==='v' ? rampV(p.v, p.vok===1) : gCol==='lake' ? (p.lake===1?'#c99230':'#5f8a99') : rampA(p.g_km2);
   const sel = p.rgi_id===selG;
-  return {color: sel?'#ffffff':'#0d1a20', weight: sel?2.2:0.4, opacity: sel?1:0.55,
-          fillColor:c, fillOpacity:0.72};
+  return {color: sel?'#ffffff':'#0d1a20', weight: sel?2.4:0.4, opacity: sel?1:0.55, fillColor:c, fillOpacity:0.74};
 }
 function styleL(p){
   const c = CHANGE[p.cls] || CHANGE['not assessed'];
   const sel = p.lake_id===selL;
-  return {color: sel?'#ffffff':c, weight: sel?2.2:0.7, opacity:1, fillColor:c, fillOpacity:0.95};
+  return {color: sel?'#ffffff':c, weight: sel?2.4:0.8, opacity:1, fillColor:c, fillOpacity:0.95};
 }
-
-/* ---- visibility tests: the single source of truth for both map and counts ---- */
 function lakeTypes(){
   const t=[];
   if($('lPro').checked) t.push('proglacial lake','ice-marginal lake');
@@ -412,53 +591,49 @@ function lakeTypes(){
   return t;
 }
 function gVisible(p){
+  const pv=$('fProv').value, dt=$('fDist').value;
   return p.g_km2 >= parseFloat($('gArea').value)
-      && (!$('gNepal').checked    || p.npl===1)
+      && (!pv || p.prov===pv) && (!dt || p.dist===dt)
+      && (!$('gNepal').checked || p.npl===1)
       && (!$('gLakeOnly').checked || p.lake===1)
-      && (!$('gVok').checked      || p.vok===1);
+      && (!$('gVok').checked || p.vok===1);
 }
 function lVisible(p, types){
+  const pv=$('fProv').value, dt=$('fDist').value;
   return p.l_km2 >= parseFloat($('lArea').value)
+      && (!pv || p.prov===pv) && (!dt || p.dist_name===dt)
       && types.includes(p.typ)
-      && (!$('lExp').checked || p.cls==='expanding');
+      && (!$('lExp').checked || p.cls==='expanding')
+      && (!$('lLost').checked || p.lost===1);
 }
 
 function addLayers(){
   if(!MAP_OK) return;
-  gLayer = L.geoJSON(DATA.glaciers, {renderer:canvas,
-    style:f=>styleG(f.properties),
-    onEachFeature:(f,l)=>l.on('click',e=>{
-      if(l._hidden) return;
-      L.DomEvent.stopPropagation(e); showGlacier(f.properties);})}).addTo(map);
+  gLayer = L.geoJSON(DATA.glaciers, {
+    renderer:canvas, style:f=>styleG(f.properties),
+    onEachFeature:(f,l)=>{
+      G_INDEX.set(f.properties.rgi_id, l);
+      l.on('click',e=>{ if(l._hidden) return; L.DomEvent.stopPropagation(e); showGlacier(f.properties); });
+    }
+  }).addTo(map);
 
-  lLayer = L.geoJSON(DATA.lakes, {renderer:canvas,
-    style:f=>styleL(f.properties),
-    onEachFeature:(f,l)=>l.on('click',e=>{
-      if(l._hidden) return;
-      L.DomEvent.stopPropagation(e); showLake(f.properties);})}).addTo(map);
+  lLayer = L.geoJSON(DATA.lakes, {
+    renderer:canvas, style:f=>styleL(f.properties),
+    onEachFeature:(f,l)=>{
+      L_INDEX.set(f.properties.lake_id, l);
+      l.on('click',e=>{ if(l._hidden) return; L.DomEvent.stopPropagation(e); showLake(f.properties); });
+    }
+  }).addTo(map);
 
-  if(DATA.icimod){
-    iLayer = L.geoJSON(DATA.icimod, {renderer:canvas,
-      style:{color:'#7fc0d4',weight:0.6,opacity:0.9,fillColor:'#b9d4de',fillOpacity:0.30},
-      interactive:false});
-  }
-
-  fLayer = L.geoJSON(DATA.glof, {renderer:canvas,
-    pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:5,color:'#3a2a08',weight:1.1,
-      fillColor:'#c99230',fillOpacity:0.95}),
-    onEachFeature:(f,l)=>l.on('click',e=>{
-      L.DomEvent.stopPropagation(e); showFlood(f.properties);})}).addTo(map);
+  fLayer = L.geoJSON(DATA.glof, {
+    renderer:canvas,
+    pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:f.properties.deaths>0?6.5:4.8,color:'#3a2a08',weight:1.2,fillColor:f.properties.deaths>0?'#d9534f':'#c99230',fillOpacity:0.95}),
+    onEachFeature:(f,l)=>l.on('click',e=>{ L.DomEvent.stopPropagation(e); showFlood(f.properties); })
+  }).addTo(map);
 
   map.fitBounds(gLayer.getBounds(), {padding:[12,12]});
   applyFilters();
-}
-
-function addIcimod(){
-  if(!MAP_OK || !DATA.icimod || iLayer) return;
-  iLayer = L.geoJSON(DATA.icimod, {renderer:canvas,
-    style:{color:'#7fc0d4',weight:0.6,opacity:0.9,fillColor:'#b9d4de',fillOpacity:0.30},
-    interactive:false});
-  applyFilters();
+  handleDeepLink();
 }
 
 function applyFilters(){
@@ -468,8 +643,6 @@ function applyFilters(){
   if(!MAP_OK || !gLayer) return;
   const types=lakeTypes(), gOn=$('lyrG').checked, lOn=$('lyrL').checked;
 
-  // Restyle in place rather than rebuilding: re-parsing 4,679 polygons on every
-  // slider tick would make the controls feel broken.
   gLayer.eachLayer(l=>{
     const vis = gOn && gVisible(l.feature.properties);
     l._hidden = !vis;
@@ -482,34 +655,37 @@ function applyFilters(){
   });
   if($('lyrF').checked){ if(!map.hasLayer(fLayer)) fLayer.addTo(map); }
   else if(map.hasLayer(fLayer)) map.removeLayer(fLayer);
+  if(rLayer){
+    if($('lyrR').checked){ if(!map.hasLayer(rLayer)) rLayer.addTo(map); }
+    else if(map.hasLayer(rLayer)) map.removeLayer(rLayer);
+  }
   if(iLayer){
     if($('lyrI').checked){ if(!map.hasLayer(iLayer)){ iLayer.addTo(map); iLayer.bringToBack(); } }
     else if(map.hasLayer(iLayer)) map.removeLayer(iLayer);
   }
+  if(pLayer){
+    if($('lyrP').checked){ if(!map.hasLayer(pLayer)){ pLayer.addTo(map); pLayer.bringToBack(); } }
+    else if(map.hasLayer(pLayer)) map.removeLayer(pLayer);
+  }
 }
 
-// Counts come from the same tests the map uses, so the sidebar can never
-// disagree with what is drawn - and they still work with no map at all.
 function updateCounts(){
   if(!DATA.glaciers) return;
   const gOn=$('lyrG').checked, lOn=$('lyrL').checked, fOn=$('lyrF').checked;
   const types=lakeTypes();
-  let gn=0, ga=0;
-  for(const f of DATA.glaciers.features){ const p=f.properties;
-    if(gVisible(p)){ gn++; ga+=p.g_np; } }
-  let ln=0, la=0;
-  for(const f of DATA.lakes.features){ const p=f.properties;
-    if(lVisible(p,types)){ ln++; la+=p.l_km2; } }
+  let gn=0, ga=0, ln=0, la=0;
+  for(const f of DATA.glaciers.features){ const p=f.properties; if(gVisible(p)){ gn++; ga+=p.g_np; } }
+  for(const f of DATA.lakes.features){ const p=f.properties; if(lVisible(p,types)){ ln++; la+=p.l_km2; } }
   $('counts').innerHTML =
     (gOn?`<b>${gn.toLocaleString()}</b> glaciers &middot; ${ga.toFixed(0)} km&sup2;<br>`:'')+
     (lOn?`<b>${ln.toLocaleString()}</b> lakes &middot; ${la.toFixed(1)} km&sup2;<br>`:'')+
     (fOn?`<b>${DATA.glof.features.length}</b> recorded floods`:'');
 }
 
-/* ---- detail panel: needs no map ---- */
+/* ---- detail panel + lazy sparklines ---- */
 function row(k,v){return `<dt>${k}</dt><dd>${v}</dd>`;}
-function panel(title, rows, note){
-  $('infoBody').innerHTML = `<h4>${title}</h4><dl>${rows}</dl>`+(note?`<div class="note">${note}</div>`:'');
+function panel(title, rows, extraHtml){
+  $('infoBody').innerHTML = `<h4>${title}</h4><dl>${rows}</dl>`+(extraHtml||'');
   $('info').style.display='block'; $('hint').style.display='none';
 }
 function hl(rgi, lake){
@@ -518,188 +694,523 @@ function hl(rgi, lake){
   gLayer.eachLayer(l=>{ if(!l._hidden) l.setStyle(styleG(l.feature.properties)); });
   lLayer.eachLayer(l=>{ if(!l._hidden) l.setStyle(styleL(l.feature.properties)); });
 }
+
+function renderVelSpark(rgiId){
+  const box = $('sparkSlot');
+  if(!box) return;
+  const draw = ts => {
+    const arr = ts && ts.series ? ts.series[rgiId] : null;
+    if(!arr || arr.length<2){ box.innerHTML='<span style="color:#7e9aa4;font-size:11.5px">No annual series passing SNR filter.</span>'; return; }
+    const W=276, H=82, L=28, B=18, T=8, R=8;
+    const ys=arr.map(d=>d[0]), vs=arr.map(d=>d[1]||0), es=arr.map(d=>d[2]||0);
+    const y0=ys[0], y1=ys[ys.length-1], vmax=Math.max(2, ...vs.map((v,i)=>v+es[i]));
+    const X=y=>L+(y-y0)/Math.max(1,y1-y0)*(W-L-R), Y=v=>H-B-(v/vmax)*(H-B-T);
+    const band = arr.map(d=>`${X(d[0]).toFixed(1)},${Y((d[1]||0)+(d[2]||0)).toFixed(1)}`).join(' ') + ' ' +
+                 arr.slice().reverse().map(d=>`${X(d[0]).toFixed(1)},${Y(Math.max(0,(d[1]||0)-(d[2]||0))).toFixed(1)}`).join(' ');
+    const line = arr.map(d=>`${X(d[0]).toFixed(1)},${Y(d[1]||0).toFixed(1)}`).join(' ');
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+      <rect x="${X(2016)}" y="${T}" width="${Math.max(0,X(2024)-X(2016))}" height="${H-B-T}" fill="#4a8ba0" opacity=".14"/>
+      <polygon points="${band}" fill="#7fc0d4" opacity=".24"/>
+      <polyline points="${line}" fill="none" stroke="#7fc0d4" stroke-width="1.8"/>
+      ${arr.map(d=>`<circle cx="${X(d[0]).toFixed(1)}" cy="${Y(d[1]||0).toFixed(1)}" r="2.2" fill="${d[0]===2025?'#c99230':'#7fc0d4'}"><title>${d[0]}: ${d[1]} ± ${d[2]} m/yr (${d[3]} pairs)</title></circle>`).join('')}
+      <text x="${L-4}" y="${T+6}" text-anchor="end" fill="#7e9aa4" font-size="9">${vmax.toFixed(0)}</text>
+      <text x="${L-4}" y="${H-B}" text-anchor="end" fill="#7e9aa4" font-size="9">0</text>
+      <text x="${L}" y="${H-3}" fill="#7e9aa4" font-size="9">${y0}</text>
+      <text x="${W-R}" y="${H-3}" text-anchor="end" fill="#7e9aa4" font-size="9">${y1} (partial)</text>
+    </svg><div style="font-size:11px;color:#7e9aa4">Shaded 2016&ndash;24 epoch. 2025 (amber) is partial-year. Pre-2013 excluded (noise floor).</div>`;
+  };
+  if(VEL_TS) draw(VEL_TS);
+  else {
+    box.innerHTML='<span style="color:#7e9aa4;font-size:11.5px">Loading ITS_LIVE annual series&hellip;</span>';
+    loadJSON('vel_series.json').then(d=>{ VEL_TS=d; draw(d); }).catch(()=>{ box.innerHTML=''; });
+  }
+}
+
+function renderLakeSpark(lakeId){
+  const box = $('sparkSlot');
+  if(!box) return;
+  const draw = ts => {
+    const arr = ts && ts.series ? ts.series[lakeId] : null;
+    if(!arr || arr.length<2){ box.innerHTML='<span style="color:#7e9aa4;font-size:11.5px">No Hi-MAG 2008&ndash;2017 annual series matched.</span>'; return; }
+    const W=276, H=76, L=34, B=18, T=8, R=8;
+    const ys=arr.map(d=>d[0]), as=arr.map(d=>d[1]);
+    const y0=ys[0], y1=ys[ys.length-1], amin=Math.min(...as)*0.9, amax=Math.max(...as)*1.08;
+    const X=y=>L+(y-y0)/Math.max(1,y1-y0)*(W-L-R), Y=a=>H-B-((a-amin)/Math.max(1e-5,amax-amin))*(H-B-T);
+    const line = arr.map(d=>`${X(d[0]).toFixed(1)},${Y(d[1]).toFixed(1)}`).join(' ');
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+      <polyline points="${line}" fill="none" stroke="#c99230" stroke-width="1.9"/>
+      ${arr.map(d=>`<circle cx="${X(d[0]).toFixed(1)}" cy="${Y(d[1]).toFixed(1)}" r="2.3" fill="#c99230"><title>${d[0]}: ${d[1]} km²</title></circle>`).join('')}
+      <text x="${L-4}" y="${T+6}" text-anchor="end" fill="#7e9aa4" font-size="9">${amax.toFixed(2)}</text>
+      <text x="${L-4}" y="${H-B}" text-anchor="end" fill="#7e9aa4" font-size="9">${amin.toFixed(2)}</text>
+      <text x="${L}" y="${H-3}" fill="#7e9aa4" font-size="9">${y0}</text>
+      <text x="${W-R}" y="${H-3}" text-anchor="end" fill="#7e9aa4" font-size="9">${y1} (km&sup2;)</text>
+    </svg>`;
+  };
+  if(LAKE_TS) draw(LAKE_TS);
+  else {
+    box.innerHTML='<span style="color:#7e9aa4;font-size:11.5px">Loading Hi-MAG annual series&hellip;</span>';
+    loadJSON('lake_series.json').then(d=>{ LAKE_TS=d; draw(d); }).catch(()=>{ box.innerHTML=''; });
+  }
+}
+
 function showGlacier(p){
   hl(p.rgi_id,'');
-  panel(p.nm && p.nm!=='' ? p.nm : 'Unnamed glacier',
-    row('RGI id',`<span style="font-size:11.5px">${p.rgi_id}</span>`)+
-    row('Area',`${p.g_km2} km\u00b2`)+
-    (p.g_np<p.g_km2*0.99?row('Inside Nepal',`${p.g_np} km\u00b2`):'')+
-    row('Elevation',`${p.zmin}\u2013${p.zmax} m`)+
-    row('Speed 2016\u201324', p.vok===1?`${p.v} m/yr`:`${p.v??NA} <span style="color:#7e9aa4">(low S:N)</span>`)+
-    row('Margin lakes (2020)', p.nlk>0?p.nlk:'none found')+
-    row('Recorded floods', p.glof>0?p.glof:NA)+
-    row('District', p.dist||NA)+
-    row('Province', p.prov||NA)+
-    row('Outline year', p.yr||NA),
-    'Outline dates from RGI 7.0 source imagery, not today. Speed is a glacier-wide mean.');
+  panel(esc(p.nm||'') || 'Unnamed glacier',
+    row('RGI id',`<span style="font-size:11px">${esc(p.rgi_id)}</span>`)+
+    row('Area',`${p.g_km2} km&sup2;`)+
+    (p.g_np<p.g_km2*0.99?row('Inside Nepal',`${p.g_np} km&sup2;`):'')+
+    row('Elevation',`${p.zmin}&ndash;${p.zmax} m`)+
+    (p.slp!=null?row('Mean slope / length',`${p.slp}&deg; &middot; ${p.lmax?(p.lmax/1000).toFixed(1)+' km':NA}`):'')+
+    row('Speed 2016&ndash;24', p.vok===1?`${p.v} &plusmn; ${p.verr??0} m/yr`:`${p.v??NA} <span style="color:#7e9aa4">(low SNR)</span>`)+
+    (p.snr!=null?row('Late SNR', `${p.snr}`):'')+
+    row('Margin lakes (2020)', p.nlk>0?`${p.nlk} <span style="color:#c99230">(contact)</span>`:(p.nlk99>0?`0 <span style="color:#7e9aa4">(was ${p.nlk99} in 1999)</span>`:'none'))+
+    row('Recorded floods', p.glof>0?`<span style="color:#c99230">${p.glof}</span>`:NA)+
+    row('District / Province', `${esc(p.dist||NA)} &middot; ${esc((p.prov||'').replace(' Province',''))||NA}`)+
+    row('RGI outline year', p.yr||NA),
+    `<div class="spark"><h5>Annual ITS_LIVE speed (2013&ndash;2025)</h5><div id="sparkSlot"></div></div>`+
+    `<div class="note">RGI outline dates from ${p.yr||'~1999'}. Glacier-wide velocity mean; do not interpret epoch differences as physical trends.</div>`);
+  if(p.vok===1) renderVelSpark(p.rgi_id);
+  else $('sparkSlot').innerHTML='<span style="color:#7e9aa4;font-size:11.5px">Below quality gate (&lt;10 pixels or SNR &le; 3).</span>';
 }
+
 function showLake(p){
   hl(p.rgi||'', p.lake_id);
   panel('Glacial lake',
-    row('Area 2022',`${p.l_km2} km\u00b2`)+
-    row('Elevation',`${p.z} m`)+
-    row('Type', p.typ==='unmatched'?'<span style="color:#7e9aa4">not matched</span>':p.typ)+
-    row('Change 16\u201317\u219222\u201324', p.cls==='not assessed'?NA:`${p.chg>0?'+':''}${p.chg}% <span style="color:#7e9aa4">(${p.cls})</span>`)+
-    row('To 2020 ice', p.d20===0?'in contact':`${p.d20.toLocaleString()} m`)+
-    row('To 1999 ice', p.d===0?'in contact':`${p.d.toLocaleString()} m`)+
-    (p.lost===1?row('Status','<span style="color:#c99230">lost contact since 1999</span>'):'')+
-    row('Nearest glacier', p.gnm||'unnamed')+
-    row('Recorded floods', p.glof>0?p.glof:NA)+
-    row('District', p.dist_name||NA)+
-    row('Province', p.prov||NA),
-    'Contact is judged against the 2020 margin. The 1999 figure is kept so the change is visible.');
+    row('Lake ID', `<span style="font-size:11px">${esc(p.lake_id)}</span>`)+
+    row('Area 2022',`${p.l_km2} km&sup2;`)+
+    row('Elevation',`${p.z.toLocaleString()} m`)+
+    row('Hi-MAG type', p.typ==='unmatched'?'<span style="color:#7e9aa4">not matched</span>':esc(p.typ))+
+    row('Change 16&ndash;17&rarr;22&ndash;24', p.cls==='not assessed'?NA:`${p.chg>0?'+':''}${p.chg}% <span style="color:#7e9aa4">(${esc(p.cls)})</span>`)+
+    row('To 2020 ice', p.d20===0?'<span style="color:#c99230">in contact</span>':`${Number(p.d20).toLocaleString()} m`)+
+    row('To 1999 ice', p.d===0?'in contact':`${Number(p.d).toLocaleString()} m`)+
+    (p.lost===1?row('Status','<span style="color:#c99230">lost ice contact since 1999</span>'):'')+
+    row('Nearest glacier', esc(p.gnm||'unnamed'))+
+    row('Recorded floods', p.glof>0?`<span style="color:#c99230">${p.glof}</span>`:NA)+
+    row('District / Province', `${esc(p.dist_name||NA)} &middot; ${esc((p.prov||'').replace(' Province',''))||NA}`),
+    `<div class="spark"><h5>Hi-MAG annual area (2008&ndash;2017)</h5><div id="sparkSlot"></div></div>`+
+    `<div class="note">Ice contact judged against ICIMOD 2020 margin (60 m bar). No hazard/PDGL score is assigned.</div>`);
+  renderLakeSpark(p.lake_id);
 }
+
+function showIcimod(p){
+  hl('','');
+  panel('ICIMOD 2020 glacier',
+    row('GLIMS ID', `<span style="font-size:11.5px">${esc(p.id)}</span>`)+
+    row('2020 Area', `${p.a} km&sup2;`)+
+    row('Modelled thickness', p.thk!=null?`${p.thk} m`:NA)+
+    row('Modelled ice reserve', p.vol!=null?`<b>${p.vol} km&sup3;</b>`:NA)+
+    row('Elevation', p.zmin!=null?`${p.zmin}&ndash;${p.zmax} m`:NA)+
+    row('Basin / Sub-basin', `${esc(p.bsn||NA)} / ${esc(p.sbsn||NA)}`),
+    `<div class="note">Source: ICIMOD (2026) HKH 2020 glacier inventory (doi:10.26066/rds.1973447). Do not difference directly against RGI 7.0.</div>`);
+}
+
 function showFlood(p){
   hl('','');
-  panel('Recorded outburst flood',
-    row('Lake', p.nm||'unknown')+row('Year', p.yr??NA)+
-    row('Dam type', p.typ||NA)+row('Basin', p.basin||NA),
-    'From HMAGLOFDB v4. Coordinates vary in precision; verify individual events against the source.');
+  panel(esc(p.nm||'Unknown lake') + ' (GLOF)',
+    row('Year', p.yr!=null ? `${p.yr}${p.prec&&p.prec!=='exact'?' ('+esc(p.prec)+')':''}` : 'unknown')+
+    (p.gl?row('Glacier', esc(p.gl)):'')+
+    row('Dam type', esc(p.typ||NA))+
+    row('River basin', esc(p.basin||NA))+
+    (p.elev?row('Lake elevation', `${p.elev.toLocaleString()} m`):'')+
+    (p.deaths?row('Recorded deaths', `<span style="color:#f08e84"><b>${p.deaths}${p.dmin?'+':''}</b></span>`):'')+
+    (p.rkm!=null?row('Runout / drop', `${p.rkm} km${p.drop!=null?' &middot; '+p.drop+' m':''}${p.ang!=null?' ('+p.ang+'&deg;)':''}`):'')+
+    (p.drv && p.drv!=='Unknown'?row('Trigger', esc(p.drv)):'')+
+    (p.mech && p.mech!=='Unknown'?row('Mechanism', esc(p.mech)):'')+
+    (p.infra?row('Infrastructure', esc(p.infra)):''),
+    (p.rem?`<div class="note">${esc(p.rem)}</div>`:'')+
+    `<div class="note">From HMAGLOFDB v4. ${p.rfull?linkify(p.rfull):(p.ref?esc(p.ref):'')}</div>`);
 }
-$('infoClose').onclick=()=>{
-  $('info').style.display='none';
-  if(MAP_OK) $('hint').style.display='';
-  hl('','');
-};
 
+$('infoClose').onclick=()=>{ $('info').style.display='none'; if(MAP_OK) $('hint').style.display=''; hl('',''); };
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('infoClose').click(); });
+
+/* ---- search & fly-to ---- */
+function flyToGlacier(rgiId){
+  const lyr = G_INDEX.get(rgiId);
+  if(lyr && map){
+    $('lyrG').checked=true; $('fProv').value=''; $('fDist').value=''; $('gArea').value=0; $('gLakeOnly').checked=false; $('gVok').checked=false;
+    applyFilters();
+    map.fitBounds(lyr.getBounds(), {maxZoom:12, padding:[40,40]});
+    showGlacier(lyr.feature.properties);
+    window.scrollTo({top:90, behavior:'smooth'});
+  }
+}
+function flyToLake(lakeId){
+  const lyr = L_INDEX.get(lakeId);
+  if(lyr && map){
+    $('lyrL').checked=true; $('fProv').value=''; $('fDist').value=''; $('lArea').value=0; $('lExp').checked=false; $('lLost').checked=false;
+    applyFilters();
+    map.fitBounds(lyr.getBounds(), {maxZoom:13, padding:[50,50]});
+    showLake(lyr.feature.properties);
+    window.scrollTo({top:90, behavior:'smooth'});
+  }
+}
+function flyToCoord(lat, lon, z, cb){
+  if(map){ map.setView([lat, lon], z||11); window.scrollTo({top:90, behavior:'smooth'}); }
+  if(cb) cb();
+}
+
+$('mapSearch').addEventListener('input', () => {
+  const q = $('mapSearch').value.trim().toLowerCase(), box = $('sResults');
+  if(q.length < 2 || !DATA.glaciers){ box.style.display='none'; return; }
+  const hits = [];
+  for(const f of DATA.glof.features){
+    const p=f.properties;
+    if((p.nm+' '+(p.gl||'')+' '+(p.basin||'')).toLowerCase().includes(q))
+      hits.push({kind:'GLOF', label:`${p.nm} (${p.yr||'undated'})`, sub:`GLOF · ${p.basin||''}`, fn:()=>flyToCoord(f.geometry.coordinates[1],f.geometry.coordinates[0],11,()=>showFlood(p))});
+  }
+  for(const f of DATA.glaciers.features){
+    const p=f.properties;
+    if((p.nm+' '+p.rgi_id+' '+p.dist).toLowerCase().includes(q)){
+      hits.push({kind:'Glacier', label:p.nm||p.rgi_id, sub:`Glacier · ${p.g_km2} km² · ${p.dist||''}`, fn:()=>flyToGlacier(p.rgi_id)});
+      if(hits.length>=16) break;
+    }
+  }
+  if(hits.length<18){
+    for(const f of DATA.lakes.features){
+      const p=f.properties;
+      if((p.lake_id+' '+p.gnm+' '+p.dist_name).toLowerCase().includes(q)){
+        hits.push({kind:'Lake', label:p.lake_id, sub:`Lake · ${p.l_km2} km² · ${p.dist_name||''}`, fn:()=>flyToLake(p.lake_id)});
+        if(hits.length>=22) break;
+      }
+    }
+  }
+  if(!hits.length){ box.style.display='none'; return; }
+  box.innerHTML = hits.slice(0,15).map((h,i)=>`<button type="button" data-i="${i}">${esc(h.label)}<small>${esc(h.sub)}</small></button>`).join('');
+  box.style.display='block';
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{ box.style.display='none'; hits[+b.dataset.i].fn(); });
+});
+
+$('presets').addEventListener('click', e=>{
+  const k = e.target.dataset.z; if(!k || !map) return;
+  map.fitBounds(PRESETS[k], {padding:[16,16]});
+});
+
+/* ---- controls wiring ---- */
 const LEGENDS={
-  v:'Pale to dark: 0 to 25+ m/yr. Grey means the speed does not clear the quality filter.',
+  v:'Pale to dark: 0 to 25+ m/yr. Grey means the speed does not clear the SNR quality filter.',
   lake:'Amber: a lake sits at the 2020 ice margin. Blue: none found.',
   size:'Pale to dark: under 1 km\u00b2 up to 60+ km\u00b2.'
 };
-// Range sliders fire continuously while dragged. Restyling ~6,100 canvas paths
-// on every event makes the controls feel stuck, so coalesce to one pass per frame.
 let pending=false;
-function scheduleFilters(){
-  if(pending) return;
-  pending=true;
-  requestAnimationFrame(()=>{ pending=false; applyFilters(); });
-}
-['lyrG','lyrL','lyrF','lyrI','gArea','gNepal','gLakeOnly','gVok','lArea','lPro','lSupra','lUnc','lUnm','lExp']
-  .forEach(id=>$(id).addEventListener('input',scheduleFilters));
+function scheduleFilters(){ if(pending) return; pending=true; requestAnimationFrame(()=>{ pending=false; applyFilters(); }); }
+['lyrG','lyrL','lyrF','lyrR','lyrI','lyrP','fProv','fDist','gArea','gNepal','gLakeOnly','gVok','lArea','lPro','lSupra','lUnc','lUnm','lExp','lLost']
+  .forEach(id=>$(id).addEventListener('input', scheduleFilters));
 document.querySelectorAll('input[name=gcol]').forEach(r=>r.addEventListener('change',e=>{
   gCol=e.target.value; $('gLegend').textContent=LEGENDS[gCol];
   if(MAP_OK && gLayer) gLayer.eachLayer(l=>{ if(!l._hidden) l.setStyle(styleG(l.feature.properties)); });
 }));
 $('reset').onclick=()=>{
   ['lyrG','lyrL','lyrF','gNepal','lPro','lSupra','lUnc','lUnm'].forEach(i=>$(i).checked=true);
-  ['lyrI','gLakeOnly','gVok','lExp'].forEach(i=>$(i).checked=false);
-  $('gArea').value=0; $('lArea').value=0;
-  document.querySelector('input[name=gcol][value=v]').checked=true;
-  gCol='v'; $('gLegend').textContent=LEGENDS.v;
+  ['lyrI','lyrR','lyrP','gLakeOnly','gVok','lExp','lLost'].forEach(i=>$(i).checked=false);
+  $('fProv').value=''; $('fDist').value=''; $('gArea').value=0; $('lArea').value=0; $('mapSearch').value=''; $('sResults').style.display='none';
+  document.querySelector('input[name=gcol][value=v]').checked=true; gCol='v'; $('gLegend').textContent=LEGENDS.v;
   applyFilters();
+  if(map && gLayer) map.fitBounds(gLayer.getBounds(), {padding:[12,12]});
 };
 $('bm').addEventListener('click',e=>{
   const b=e.target.dataset.b; if(!b||!MAP_OK) return;
   [...$('bm').children].forEach(x=>x.setAttribute('aria-pressed', String(x.dataset.b===b)));
   setBase(b);
 });
+$('copyViewBtn').onclick=()=>{
+  const q=new URLSearchParams();
+  if($('fProv').value) q.set('prov', $('fProv').value);
+  if($('fDist').value) q.set('dist', $('fDist').value);
+  if(selG) q.set('rgi', selG);
+  if(selL) q.set('lake', selL);
+  if($('lyrI').checked) q.set('icimod', '1');
+  if($('lyrR').checked) q.set('runouts', '1');
+  const url = location.origin + location.pathname + (q.toString() ? '#map?' + q.toString() : '');
+  history.replaceState(null, '', url);
+  if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>toast('Shareable view link copied'));
+};
+$('expGeoBtn').onclick=()=>{
+  if(!DATA.glaciers) return;
+  const types=lakeTypes();
+  const feats = [
+    ...($('lyrG').checked ? DATA.glaciers.features.filter(f=>gVisible(f.properties)) : []),
+    ...($('lyrL').checked ? DATA.lakes.features.filter(f=>lVisible(f.properties, types)) : [])
+  ];
+  const blob = new Blob([JSON.stringify({type:'FeatureCollection', features:feats})], {type:'application/geo+json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='nepal_cryosphere_filtered.geojson'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+  toast(`Exported ${feats.length.toLocaleString()} filtered features`);
+};
+
+function handleDeepLink(){
+  const raw = location.hash.replace(/^#/, '');
+  if(!raw) return;
+  if(raw.startsWith('rgi=')) { flyToGlacier(decodeURIComponent(raw.slice(4))); return; }
+  if(raw.startsWith('lake=')) { flyToLake(decodeURIComponent(raw.slice(5))); return; }
+  if(raw.includes('?')){
+    const p = new URLSearchParams(raw.split('?')[1]);
+    if(p.get('prov')) $('fProv').value = p.get('prov');
+    if(p.get('dist')) $('fDist').value = p.get('dist');
+    if(p.get('icimod')==='1') $('lyrI').checked = true;
+    if(p.get('runouts')==='1') $('lyrR').checked = true;
+    applyFilters();
+    if(p.get('rgi')) flyToGlacier(p.get('rgi'));
+    else if(p.get('lake')) flyToLake(p.get('lake'));
+  }
+}
 
 /* ---------------- charts ---------------- */
 const SVG=(vb,inner,label)=>`<svg viewBox="0 0 ${vb}" class="chart" role="img" aria-label="${label}">${inner}</svg>`;
 function drawHyps(g,l){
-  const W=880,H=430,L=64,amax=Math.max(...g.map(d=>d.a)),lmax=Math.max(...l.map(d=>d.a))*20;
+  const W=880,H=420,L=64,amax=Math.max(...g.map(d=>d.a)),lmax=Math.max(...l.map(d=>d.a))*20;
   const scale=Math.max(amax,lmax), z0=2400,z1=8600, o=[];
   const y=z=>H-(z-z0)/(z1-z0)*(H-22)-12;
   for(let z=3000;z<=8500;z+=1000)
-    o.push(`<line x1="${L}" y1="${y(z)}" x2="${W-10}" y2="${y(z)}" stroke="#d3dadc"/><text x="${L-8}" y="${y(z)+4}" text-anchor="end" class="ax">${z.toLocaleString()}</text>`);
+    o.push(`<line x1="${L}" y1="${y(z)}" x2="${W-10}" y2="${y(z)}" stroke="var(--rule)"/><text x="${L-8}" y="${y(z)+4}" text-anchor="end" class="ax">${z.toLocaleString()} m</text>`);
   l.forEach(d=>{const w=d.a*20/scale*(W-L-18);
-    o.push(`<rect x="${L}" y="${y(d.z)-3}" width="${w.toFixed(1)}" height="6.5" fill="#c99230" opacity=".8"><title>${d.z}\u2013${d.z+100} m: ${d.a} km\u00b2 of lake, ${d.n} lakes</title></rect>`);});
+    o.push(`<rect x="${L}" y="${y(d.z)-3}" width="${w.toFixed(1)}" height="6.5" fill="#c99230" opacity=".82" data-t="<b>${d.z}&ndash;${d.z+100} m</b><br>${d.a} km&sup2; lake area (${d.n} lakes)"/>`);});
   g.forEach(d=>{const w=d.a/scale*(W-L-18);
-    o.push(`<rect x="${L}" y="${y(d.z)-1.6}" width="${w.toFixed(1)}" height="3.2" fill="#4a8ba0" opacity="${(0.35+0.65*Math.pow(d.a/amax,0.45)).toFixed(2)}"><title>${d.z} m: ${d.a} km\u00b2 of ice</title></rect>`);});
-  $('cHyps').innerHTML=SVG(`0 0 ${W} ${H}`.slice(4),o.join(''),'Glacier and lake area by elevation');
+    o.push(`<rect x="${L}" y="${y(d.z)-1.6}" width="${w.toFixed(1)}" height="3.2" fill="#4a8ba0" opacity="${(0.38+0.62*Math.pow(d.a/amax,0.45)).toFixed(2)}" data-t="<b>${d.z} m</b><br>${d.a} km&sup2; glacier ice"/>`);});
+  $('cHyps').innerHTML=SVG(`${W} ${H}`,o.join(''),'Glacier and lake area by elevation');
+  wireTips($('cHyps'));
+}
+function drawBasins(rows){
+  const top = rows.slice(0,5), W=880, H=28+top.length*40, L=140, mx=Math.max(...top.map(r=>r.vol)), o=[];
+  top.forEach((r,i)=>{
+    const y=12+i*40, w=Math.max(2, r.vol/mx*(W-L-275));
+    o.push(`<text x="${L-10}" y="${y+18}" text-anchor="end" class="axl">${esc(r.b)}</text>`);
+    o.push(`<rect x="${L}" y="${y}" width="${w.toFixed(1)}" height="24" fill="#4a8ba0" opacity="${(0.45+0.55*r.vol/mx).toFixed(2)}" data-t="<b>${esc(r.b)} Basin</b><br>${r.vol} km&sup3; ice · ${r.a} km&sup2; · ${r.n.toLocaleString()} glaciers"/>`);
+    o.push(`<text x="${L+w+10}" y="${y+17}" class="axl"><tspan font-weight="600">${r.vol} km&sup3;</tspan> <tspan fill="var(--muted)">(${r.a.toLocaleString()} km&sup2; &middot; ${r.n.toLocaleString()} glaciers)</tspan></text>`);
+  });
+  $('cBasins').innerHTML=SVG(`${W} ${H}`, o.join(''), 'ICIMOD 2020 glacier ice volume by major river basin');
+  wireTips($('cBasins'));
 }
 function drawContact(rows){
-  const W=880,H=200,L=160,mx=Math.max(...rows.map(r=>r.e)),o=[];
-  rows.forEach((r,i)=>{const y=16+i*44,w=r.e/mx*(W-L-110);
-    o.push(`<text x="${L-10}" y="${y+18}" text-anchor="end" class="axl">${r.l}</text>`);
-    o.push(`<rect x="${L}" y="${y}" width="${w.toFixed(1)}" height="26" fill="#c99230" opacity="${(0.35+0.65*r.e/mx).toFixed(2)}"/>`);
-    o.push(`<text x="${L+w+10}" y="${y+18}" class="axl">${r.e}% <tspan fill="#7c8f97">n=${r.n}</tspan></text>`);});
-  $('cContact').innerHTML=SVG(`${W} ${H}`,o.join(''),'Share of lakes expanding by distance to ice');
+  const W=880,H=196,L=165,mx=Math.max(...rows.map(r=>r.e)),o=[];
+  rows.forEach((r,i)=>{const y=14+i*44,w=r.e/mx*(W-L-115);
+    o.push(`<text x="${L-10}" y="${y+18}" text-anchor="end" class="axl">${esc(r.l)}</text>`);
+    o.push(`<rect x="${L}" y="${y}" width="${w.toFixed(1)}" height="26" fill="#c99230" opacity="${(0.35+0.65*r.e/mx).toFixed(2)}" data-t="<b>${esc(r.l)}</b><br>${r.e}% expanding (n=${r.n})"/>`);
+    o.push(`<text x="${L+w+10}" y="${y+18}" class="axl">${Number(r.e).toFixed(1)}% <tspan fill="var(--muted)">n=${r.n}</tspan></text>`);});
+  $('cContact').innerHTML=SVG(`${W} ${H}`,o.join(''),'Share of lakes expanding by distance to 2020 ice');
+  wireTips($('cContact'));
 }
 function drawDiag(d){
-  const W=880,H=300,L=58,B=40,o=[];
+  const W=880,H=290,L=58,B=38,o=[];
   const y0=d[0].y,y1=d[d.length-1].y, X=y=>L+(y-y0)/(y1-y0)*(W-L-16);
   const pmax=Math.log10(Math.max(...d.map(x=>x.p))+1), emax=Math.max(...d.map(x=>x.e));
-  o.push(`<rect x="${X(2016)}" y="16" width="${X(2024)-X(2016)}" height="${H-B-16}" fill="#4a8ba0" opacity=".08"/>`);
-  [1990,2000,2010,2020].forEach(v=>o.push(`<line x1="${X(v)}" y1="16" x2="${X(v)}" y2="${H-B}" stroke="#d3dadc"/><text x="${X(v)}" y="${H-B+18}" text-anchor="middle" class="ax">${v}</text>`));
+  o.push(`<rect x="${X(2016)}" y="16" width="${X(2024)-X(2016)}" height="${H-B-16}" fill="#4a8ba0" opacity=".1"/>`);
+  [1990,2000,2010,2020].forEach(v=>o.push(`<line x1="${X(v)}" y1="16" x2="${X(v)}" y2="${H-B}" stroke="var(--rule)"/><text x="${X(v)}" y="${H-B+18}" text-anchor="middle" class="ax">${v}</text>`));
   const P=d.map(x=>`${X(x.y).toFixed(1)},${(H-B-Math.log10(x.p+1)/pmax*(H-B-20)).toFixed(1)}`).join(' ');
   const E=d.map(x=>`${X(x.y).toFixed(1)},${(H-B-(x.e/emax)*(H-B-20)).toFixed(1)}`).join(' ');
   o.push(`<polyline points="${P}" fill="none" stroke="#4a8ba0" stroke-width="2.3"/>`);
   o.push(`<polyline points="${E}" fill="none" stroke="#a5372c" stroke-width="2.3" stroke-dasharray="5 3"/>`);
+  d.forEach(x=>{
+    o.push(`<circle cx="${X(x.y).toFixed(1)}" cy="${(H-B-Math.log10(x.p+1)/pmax*(H-B-20)).toFixed(1)}" r="3.5" fill="transparent" data-t="<b>${x.y}</b><br>Median image pairs: ${x.p.toLocaleString()}<br>Median error: ${x.e} m/yr<br>Median speed: ${x.v} m/yr"/>`);
+  });
   $('cDiag').innerHTML=SVG(`${W} ${H}`,o.join(''),'Image pair count against velocity error by year');
+  wireTips($('cDiag'));
+}
+function wireTips(root){
+  root.querySelectorAll('[data-t]').forEach(el=>{
+    el.style.cursor='pointer';
+    el.addEventListener('mousemove', e=>showTip(e, el.dataset.t));
+    el.addEventListener('mouseleave', hideTip);
+  });
 }
 
-/* ---------------- data loading ---------------- */
-
-/* The charts, tables and headline figures come from summary.js, which arrives
-   via a <script> tag and therefore always works. Only the map needs the large
-   GeoJSON files, and those must be fetched. Try the relative path first, then
-   the published site, so an isolated copy of this page still finds them. */
-const REMOTE = 'https://prazg.github.io/Nepal_Cryosphere_Inventory/';
-
-function loadJSON(name){
-  return fetch('data/'+name)
-    .then(r=>{ if(!r.ok) throw 0; return r.json(); })
-    .catch(()=> fetch(REMOTE+'data/'+name).then(r=>{
-      if(!r.ok) throw new Error(name); return r.json(); }));
-}
-
+/* ---------------- render summary, explorer, updates ---------------- */
+let S_DATA = null;
 function renderSummary(s){
-  const q=s.summary;
-  $('netpct').textContent=`+${q.lake_net_pct}%`;
+  S_DATA = s;
+  const q = s.summary;
+  $('heroSub').innerHTML =
+    `Every mapped glacier and glacial lake in Nepal, joined into one open dataset: <b>${q.glaciers.toLocaleString()} glaciers</b> (${q.glacier_km2.toLocaleString()} km&sup2; RGI 7.0; ${q.icimod_volume_km3} km&sup3; ICIMOD 2020 ice), <b>${q.lakes.toLocaleString()} glacial lakes</b> (${q.lake_km2} km&sup2;), annual ITS_LIVE speed to ${q.velocity_last}, and ${q.glof_events} georeferenced outburst floods.`;
+
+  // Populate province & district map filters
+  $('fProv').innerHTML = `<option value="">All provinces (${s.prov.length})</option>` + s.prov.map(r=>`<option value="${esc(r.p)}">${esc(r.p)} (${r.gn.toLocaleString()})</option>`).join('');
+  $('fDist').innerHTML = `<option value="">All glaciated districts (${s.dist.length})</option>` + s.dist.map(r=>`<option value="${esc(r.d)}">${esc(r.d)} (${r.gn.toLocaleString()})</option>`).join('');
+
+  $('icN').textContent = q.icimod_glaciers.toLocaleString();
+  $('icVol').textContent = q.icimod_volume_km3;
+  $('nAssessed').textContent = q.lakes_assessed.toLocaleString();
+  $('netpct').textContent = `+${q.lake_net_pct}%`;
   ['c99','s99'].forEach(i=>$(i).textContent=q.contact_1999);
   ['c20','s20'].forEach(i=>$(i).textContent=q.contact_2020);
-  $('clost').textContent=q.lost_contact;
-  ['sin','sin2'].forEach(i=>$(i).textContent=q.inside99_now_outside);
-  $('sic').textContent=q.icimod_km2.toLocaleString();
-  $('icarea').textContent=q.icimod_km2.toLocaleString();
-  $('snrE').textContent=q.snr_early; $('snrL').textContent=q.snr_late;
-  $('gLegend').textContent=LEGENDS.v;
-  $('tSpd').innerHTML=s.spd.map(r=>`<tr><td>${r.l}</td><td class="n">${r.ca} <span class="sub2">n=${r.cn}</span></td><td class="n">${r.na} <span class="sub2">n=${r.nn}</span></td></tr>`).join('');
-  $('tProv').innerHTML=s.prov.map(r=>`<tr><td>${r.p||'unassigned'}</td><td class="n">${r.gn.toLocaleString()}</td><td class="n">${r.ga}</td><td class="n">${r.ln.toLocaleString()}</td><td class="n">${r.la}</td><td class="n">${r.gf||NA}</td></tr>`).join('');
-  if(s.dist) $('tDist').innerHTML=s.dist.map(r=>`<tr><td>${r.d||'unassigned'}</td><td class="n">${r.gn.toLocaleString()}</td><td class="n">${r.ga}</td><td class="n">${r.ln.toLocaleString()}</td><td class="n">${r.la}</td></tr>`).join('');
-  drawHyps(s.ghyp,s.lhyp); drawContact(s.contact); drawDiag(s.diag);
-  // Sidebar totals, shown before the geometry arrives.
+  $('clost').textContent = q.lost_contact;
+  $('sin').textContent = q.inside99_now_outside;
+  $('sic').textContent = q.icimod_km2.toLocaleString();
+  $('icarea').textContent = q.icimod_km2.toLocaleString();
+  $('snrE').textContent = q.snr_early; $('snrL').textContent = q.snr_late;
+  $('gLegend').textContent = LEGENDS.v;
+
+  $('tBasins').innerHTML = s.basins.map(r=>`<tr><td><b>${esc(r.b)}</b></td><td class="n">${r.n.toLocaleString()}</td><td class="n">${r.a.toLocaleString()}</td><td class="n"><b>${r.vol}</b></td><td class="n">${r.thk}</td></tr>`).join('');
+  $('tSpd').innerHTML = s.spd.map(r=>`<tr><td>${esc(r.l)}</td><td class="n">${r.ca} <span class="sub2">n=${r.cn}</span></td><td class="n">${r.na} <span class="sub2">n=${r.nn}</span></td></tr>`).join('');
+  $('tProv').innerHTML = s.prov.map(r=>`<tr class="clickrow" data-pv="${esc(r.p)}"><td><b>${esc(r.p)}</b></td><td class="n">${r.gn.toLocaleString()}</td><td class="n">${r.ga.toLocaleString()}</td><td class="n">${r.ln.toLocaleString()}</td><td class="n">${r.la}</td><td class="n">${r.gf||NA}</td></tr>`).join('');
+  $('tProv').querySelectorAll('tr').forEach(tr=>tr.onclick=()=>{ $('fProv').value=tr.dataset.pv; $('fDist').value=''; applyFilters(); window.scrollTo({top:90,behavior:'smooth'}); });
+  $('provKey').textContent = `Assigned by point-in-polygon against OSM administrative boundaries. Province totals cover the ${q.glaciers.toLocaleString()} glaciers centred in Nepal; the ${q.off_border_glaciers} transboundary glaciers whose representative point lies outside the border are unassigned by design.`;
+
+  $('tDist').innerHTML = `<thead><tr><th>District</th><th class="n">Glaciers</th><th class="n">Ice km&sup2;</th><th class="n">Lakes</th><th class="n">Lake km&sup2;</th></tr></thead><tbody>` +
+    s.dist.map(r=>`<tr class="clickrow" data-dt="${esc(r.d)}"><td><b>${esc(r.d)}</b></td><td class="n">${r.gn.toLocaleString()}</td><td class="n">${r.ga.toLocaleString()}</td><td class="n">${r.ln.toLocaleString()}</td><td class="n">${r.la}</td></tr>`).join('') + `</tbody>`;
+  $('tDist').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{ $('fDist').value=tr.dataset.dt; $('fProv').value=''; applyFilters(); window.scrollTo({top:90,behavior:'smooth'}); });
+
+  drawHyps(s.ghyp, s.lhyp);
+  drawBasins(s.basins);
+  drawContact(s.contact);
+  drawDiag(s.diag);
+
   $('counts').innerHTML =
     `<b>${q.glaciers.toLocaleString()}</b> glaciers &middot; ${q.glacier_km2.toFixed(0)} km&sup2;<br>`+
     `<b>${q.lakes.toLocaleString()}</b> lakes &middot; ${q.lake_km2.toFixed(1)} km&sup2;<br>`+
     `<b>${q.glof_events}</b> recorded floods`;
+
+  renderExplorer('glaciers');
+  renderUpdates(s);
+
+  const apa = `Ghimire, P. (2026). Nepal Cryosphere Inventory: glaciers, glacial lakes, annual velocity, ICIMOD 2020 ice reserves, and outburst floods. https://github.com/prazg/Nepal_Cryosphere_Inventory (CC BY 4.0).`;
+  const bib = `@dataset{ghimire_nepal_cryosphere_2026,\n  author = {Ghimire, Prajwal},\n  title = {Nepal Cryosphere Inventory},\n  year = {2026},\n  url = {https://github.com/prazg/Nepal_Cryosphere_Inventory},\n  license = {CC-BY-4.0}\n}`;
+  $('citeApa').textContent = apa; $('citeBib').textContent = bib;
+  $('copyApa').onclick = () => navigator.clipboard && navigator.clipboard.writeText(apa).then(()=>toast('Citation copied'));
+  $('copyBib').onclick = () => navigator.clipboard && navigator.clipboard.writeText(bib).then(()=>toast('BibTeX copied'));
+
+  $('footTxt').innerHTML =
+    `Built from RGI Consortium (2023) NSIDC-0770; ICIMOD (2026) doi:10.26066/rds.1973447; ITS_LIVE (NASA MEaSUREs); Kumar &amp; Vijay (2026) Zenodo 17948783; Chen et al. (2021) Zenodo 4275164; Shrestha et al. (2023) HMAGLOFDB v4; L&uuml;tzow et al. (2026) Zenodo 7330344; OpenAlex (CC0); OpenStreetMap (ODbL). Built <span class="num">${esc(q.built_at_utc)}</span> &middot; <a href="https://github.com/prazg/Nepal_Cryosphere_Inventory" target="_blank" rel="noopener">GitHub</a>.`;
 }
 
-if (typeof window.SUMMARY !== 'undefined') {
-  renderSummary(window.SUMMARY);
-} else {
-  // summary.js missing: fall back to fetching the JSON.
-  loadJSON('summary.json').then(renderSummary).catch(()=>{
-    document.querySelectorAll('#cHyps,#cContact,#cDiag').forEach(el=>{
-      el.innerHTML='<p class="key">Chart data unavailable: <code>data/summary.js</code> did not load.</p>';});
+/* ---- Explorer ---- */
+let curExp = 'glaciers';
+function renderExplorer(mode){
+  curExp = mode;
+  const q = $('expQ').value.trim().toLowerCase();
+  const s = S_DATA; if(!s) return;
+  let html = '';
+  if(mode==='glaciers'){
+    const rows = s.top_glaciers.filter(r=>!q || (r.nm+' '+r.id+' '+r.dist+' '+r.prov).toLowerCase().includes(q));
+    html = `<thead><tr><th>Glacier</th><th>District</th><th class="n">Area (km&sup2;)</th><th class="n">Speed (m/yr)</th><th class="n">Elev (m)</th><th>2020 lake</th></tr></thead><tbody>` +
+      rows.map(r=>`<tr class="clickrow" data-rgi="${esc(r.id)}"><td><b>${esc(r.nm)}</b><br><span class="sub2">${esc(r.id)}</span></td><td>${esc(r.dist||NA)}</td><td class="n"><b>${r.a}</b></td><td class="n">${r.vok&&r.v!=null?r.v:NA}</td><td class="n">${r.zmin}&ndash;${r.zmax}</td><td>${r.c20?'<span class="tag ice">contact</span>':NA}</td></tr>`).join('') + `</tbody>`;
+  } else if(mode==='lakes' || mode==='expanding'){
+    const src = mode==='lakes' ? s.top_lakes : s.expanding_lakes;
+    const rows = src.filter(r=>!q || (r.id+' '+r.gnm+' '+r.dist+' '+r.typ).toLowerCase().includes(q));
+    html = `<thead><tr><th>Lake ID</th><th>District</th><th>Type</th><th class="n">Area 2022 (km&sup2;)</th><th class="n">Change</th><th>2020 ice</th></tr></thead><tbody>` +
+      rows.map(r=>`<tr class="clickrow" data-lk="${esc(r.id)}"><td><b>${esc(r.id)}</b>${r.gnm?`<br><span class="sub2">Near ${esc(r.gnm)}</span>`:''}</td><td>${esc(r.dist||NA)}</td><td><span class="tag">${esc(r.typ)}</span></td><td class="n"><b>${r.a}</b></td><td class="n">${r.chg!=null?(r.chg>0?'+':'')+r.chg+'%':NA}</td><td>${r.c20?'<span class="tag ice">contact</span>':(r.lost?'<span class="tag warn">lost</span>':NA)}</td></tr>`).join('') + `</tbody>`;
+  } else {
+    const rows = s.glof_list.filter(r=>!q || (r.nm+' '+(r.gl||'')+' '+(r.basin||'')+' '+(r.yr||'')).toLowerCase().includes(q));
+    html = `<thead><tr><th>Year</th><th>Lake / Glacier</th><th>Basin</th><th>Type</th><th class="n">Runout (km)</th><th class="n">Deaths</th></tr></thead><tbody>` +
+      rows.map((r,i)=>`<tr class="clickrow" data-gi="${i}"><td><b>${r.yr||NA}</b></td><td><b>${esc(r.nm)}</b>${r.gl?`<br><span class="sub2">${esc(r.gl)}</span>`:''}</td><td>${esc(r.basin||NA)}</td><td><span class="tag">${esc(r.typ||NA)}</span></td><td class="n">${r.rkm!=null?r.rkm:NA}</td><td class="n">${r.deaths?`<b>${r.deaths}${r.dmin?'+':''}</b>`:NA}</td></tr>`).join('') + `</tbody>`;
+  }
+  $('expTab').innerHTML = html;
+  $('expTab').querySelectorAll('[data-rgi]').forEach(tr=>tr.onclick=()=>flyToGlacier(tr.dataset.rgi));
+  $('expTab').querySelectorAll('[data-lk]').forEach(tr=>tr.onclick=()=>flyToLake(tr.dataset.lk));
+  $('expTab').querySelectorAll('[data-gi]').forEach(tr=>tr.onclick=()=>{
+    const r = S_DATA.glof_list.filter(x=>!q || (x.nm+' '+(x.gl||'')+' '+(x.basin||'')+' '+(x.yr||'')).toLowerCase().includes(q))[+tr.dataset.gi];
+    if(r) flyToCoord(r.lat, r.lon, 11, ()=>showFlood(r));
   });
 }
+$('expTabs').addEventListener('click', e=>{
+  if(!e.target.dataset.e) return;
+  $('expTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active', b===e.target));
+  renderExplorer(e.target.dataset.e);
+});
+$('expQ').addEventListener('input', ()=>renderExplorer(curExp));
+
+/* ---- Updates, cross-inventory & OpenAlex ---- */
+function renderUpdates(s){
+  const u = s.upstream || {};
+  const pill = $('syncPill');
+  if(u.any_update_available) pill.classList.add('warn');
+  $('syncTxt').textContent = (u.any_update_available ? 'Update · ' : 'Synced · ') + (u.checked_at_utc ? u.checked_at_utc.slice(0,10) : s.summary.built_at_utc.slice(0,10));
+
+  const g1 = u.icimod_hmaglofdb || {}, g2 = u.icimod_glaciers_2020 || {}, g3 = u.zenodo_kv26_lakes || {}, g4 = u.zenodo_lutzow_glof || {};
+  $('syncCards').innerHTML = `
+    <div class="card">
+      <span class="tag ${g1.update_available?'warn':'ok'}">${g1.update_available?'new release':'up to date'}</span>
+      <h4 style="margin-top:6px">HMAGLOFDB (ICIMOD)</h4>
+      <p class="key" style="margin:0">Live RDS: <b>${g1.reported_event_count||766}</b> HMA events<br>Nepal slice: <b>${s.summary.glof_events}</b> events<br><a href="https://doi.org/10.26066/RDS.1973283" target="_blank" rel="noopener">RDS.1973283 &nearr;</a></p>
+    </div>
+    <div class="card">
+      <span class="tag ${g2.update_available?'warn':'ok'}">${g2.update_available?'updated':'up to date'}</span>
+      <h4 style="margin-top:6px">ICIMOD 2020 Glaciers</h4>
+      <p class="key" style="margin:0">Published: <b>${esc(g2.publication_date||'2026-03-19')}</b><br>Nepal ice: <b>${s.summary.icimod_volume_km3} km&sup3;</b><br><a href="https://doi.org/10.26066/rds.1973447" target="_blank" rel="noopener">rds.1973447 &nearr;</a></p>
+    </div>
+    <div class="card">
+      <span class="tag ${g3.update_available?'warn':'ok'}">${g3.update_available?'new version':'up to date'}</span>
+      <h4 style="margin-top:6px">Kumar &amp; Vijay Lakes</h4>
+      <p class="key" style="margin:0">Zenodo ID: <b>${g3.latest_record_id||17948783}</b><br>Nepal lakes: <b>${s.summary.lakes.toLocaleString()}</b><br><a href="https://doi.org/10.5281/zenodo.17948783" target="_blank" rel="noopener">zenodo.17948783 &nearr;</a></p>
+    </div>
+    <div class="card">
+      <span class="tag ice">CC BY 4.0 · synced</span>
+      <h4 style="margin-top:6px">L&uuml;tzow Global GLOF DB</h4>
+      <p class="key" style="margin:0">Version: <b>v${esc(g4.version||'4.2')}</b> (${esc(g4.publication_date||'2026-07-28')})<br>Nepal rows: <b>${g4.n_nepal_rows||NA}</b><br><a href="https://doi.org/10.5281/zenodo.7330344" target="_blank" rel="noopener">zenodo.7330344 &nearr;</a></p>
+    </div>`;
+
+  const cg = s.cross_glof;
+  if(cg){
+    $('crossMeta').textContent = `HMAGLOFDB v4 holds ${cg.icimod_nepal} georeferenced Nepal GLOFs; Lützow et al. v${g4.version||'4.2'} holds ${cg.lutzow_nepal} Nepal rows (${cg.matched} matched within 5 km & ±1 yr, ${cg.lutzow_only} unmatched leads below).`;
+    $('crossTab').innerHTML = cg.unmatched_list.length
+      ? `<thead><tr><th>Date</th><th>Lake / Glacier</th><th>Type</th><th class="n">Lat / Lon</th><th class="n">Deaths</th></tr></thead><tbody>` +
+        cg.unmatched_list.map(r=>`<tr><td class="num">${esc(r.date||NA)}</td><td><b>${esc(r.lake)}</b></td><td><span class="tag">${esc(r.type)}</span></td><td class="n num">${r.lat}, ${r.lon}</td><td class="n">${r.deaths||NA}</td></tr>`).join('') + `</tbody>`
+      : `<p class="key">All georeferenced L&uuml;tzow Nepal events matched within 5 km and &plusmn;1 year.</p>`;
+  } else {
+    $('crossBox').hidden = true;
+  }
+
+  const lit = s.literature;
+  if(lit && lit.works && lit.works.length){
+    $('litMeta').textContent = `${lit.total_matching_works.toLocaleString()} Nepal/Himalaya cryosphere works indexed by OpenAlex since 2025 (CC0). Refreshed weekly.`;
+    function drawLit(mode){
+      const arr = mode==='nepal' ? lit.works.filter(w=>w.nepal_focus) : lit.works;
+      $('litList').innerHTML = arr.map(w=>`<div class="litrow">
+        <h4>${w.doi?`<a href="${esc(w.doi)}" target="_blank" rel="noopener">${esc(w.title)} &nearr;</a>`:esc(w.title)}</h4>
+        <div class="litmeta"><span class="num">${esc(w.date)}</span><span>${esc(w.venue)}</span>${w.is_oa?'<span class="tag ok">Open Access</span>':''}${w.nepal_focus?'<span class="tag ice">Nepal</span>':''}<span>${esc(w.authors)}</span></div>
+      </div>`).join('') || '<p class="key">No papers in this filter.</p>';
+    }
+    drawLit('nepal');
+    $('litSeg').addEventListener('click', e=>{
+      if(!e.target.dataset.f) return;
+      $('litSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('active', b===e.target));
+      drawLit(e.target.dataset.f);
+    });
+  } else {
+    $('litBox').hidden = true;
+  }
+}
+
+/* ---- bootstrap ---- */
+if (typeof window.SUMMARY !== 'undefined') renderSummary(window.SUMMARY);
+else loadJSON('summary.json').then(renderSummary);
 
 if (MAP_OK) {
   Promise.all(['glaciers.geojson','lakes.geojson','glof.geojson'].map(loadJSON))
     .then(([g,l,f])=>{
-      DATA={glaciers:g,lakes:l,glof:f};
+      DATA = {glaciers:g, lakes:l, glof:f};
       addLayers();
-      // ICIMOD outlines are an optional extra layer: if they fail to load the
-      // rest of the map is unaffected, so they are fetched separately.
-      loadJSON('icimod2020.geojson')
-        .then(i=>{ DATA.icimod=i; addIcimod(); })
-        .catch(()=>{ $('lyrI').disabled=true; });
+      loadJSON('icimod2020.geojson').then(i=>{
+        DATA.icimod = i;
+        iLayer = L.geoJSON(i, {
+          renderer:canvas,
+          style:{color:'#7fc0d4', weight:0.65, opacity:0.9, fillColor:'#b9d4de', fillOpacity:0.28},
+          onEachFeature:(feat, lyr)=>lyr.on('click', e=>{ L.DomEvent.stopPropagation(e); showIcimod(feat.properties); })
+        });
+        applyFilters();
+      }).catch(()=>{ $('lyrI').disabled=true; });
+
+      loadJSON('glof_runouts.geojson').then(r=>{
+        DATA.runouts = r;
+        rLayer = L.geoJSON(r, {
+          renderer:canvas,
+          style:feat=>({color:feat.properties.itype==='Deposit'?'#c99230':'#7fc0d4', weight:2, opacity:0.82}),
+          onEachFeature:(feat, lyr)=>lyr.bindTooltip(`${feat.properties.nm} (${feat.properties.yr||'undated'}): ${feat.properties.rkm} km runout`, {sticky:true})
+        });
+        applyFilters();
+      }).catch(()=>{ $('lyrR').disabled=true; });
+
+      loadJSON('provinces.geojson').then(p=>{
+        DATA.provinces = p;
+        pLayer = L.geoJSON(p, {
+          renderer:canvas, interactive:false,
+          style:{color:'#7fc0d4', weight:1.2, opacity:0.7, dashArray:'4 4', fillOpacity:0}
+        });
+        applyFilters();
+      }).catch(()=>{ $('lyrP').disabled=true; });
     })
     .catch(err=>{
-      $('map').innerHTML='<div class="mapfail"><h4>The map data could not be loaded</h4>'+
-        '<p>Could not read <code>data/'+(err&&err.message||'*.geojson')+'</code>, either next to this '+
-        'page or from the published site.</p>'+
-        '<p>The usual cause is opening <code>index.html</code> on its own, without the '+
-        '<code>data/</code> folder beside it, or straight from disk \u2014 browsers block '+
-        '<code>fetch</code> on <code>file://</code> URLs. Serve the folder instead:<br>'+
-        '<code>cd docs &amp;&amp; python -m http.server 8000</code></p>'+
-        '<p>Everything below is unaffected: the charts, tables and figures come from '+
-        '<code>summary.js</code> and do not need these files.</p></div>';
+      $('map').innerHTML='<div class="mapfail"><h4>Map data could not be loaded</h4><p>Serve <code>docs/</code> over HTTP (<code>make serve</code>) so GeoJSON fetches succeed. All charts and tables below still work from <code>summary.js</code>.</p></div>';
       $('hint').style.display='none';
-      const side=document.querySelector('.side'); if(side) side.style.opacity='.45';
       console.warn('Map geometry unavailable:', err);
     });
 }

@@ -1,0 +1,187 @@
+{
+  "source": "OpenAlex Works API (CC0 metadata), cryosphere-filtered since 2025",
+  "total_matching_works": 156,
+  "works": [
+    {
+      "title": "Understanding the Catastrophic hazard cascade from the 2026 rock-ice avalanche in Langtang Lirung, Nepal",
+      "date": "2026-12-22",
+      "authors": "Md Mehraj, Aparna C, Anikul Islam, Divyesh M. Varade, et al.",
+      "venue": "Research Square",
+      "doi": "https://doi.org/10.21203/rs.3.rs-11990148/v1",
+      "is_oa": true,
+      "nepal_focus": true
+    },
+    {
+      "title": "Brief communication: A landslide-induced winter outburst from a frozen glacial lake in the Central Himalaya",
+      "date": "2026-12-18",
+      "authors": "Qiao Liu, Yongsheng Yin, Jie Yang, Yunyi Luo, et al.",
+      "venue": "The Cryosphere",
+      "doi": "https://doi.org/10.5194/tc-20-7741-2026",
+      "is_oa": true,
+      "nepal_focus": false
+    },
+    {
+      "title": "Rapid dynamics of the 2026 Lhende rock-ice avalanche flood, Langtang, Nepal",
+      "date": "2026-12-18",
+      "authors": "Kshitij Dahal, Bekha Dangol, Shayan Khatiwada, Shiva Pudasaini",
+      "venue": "EarthArXiv (California Digital Library)",
+      "doi": "https://doi.org/10.31223/x5rr8v",
+      "is_oa": true,
+      "nepal_focus": true
+    },
+    {
+      "title": "Occurrence and Potential Transport Pathways of Microplastics in the Machoi Glacier, Western Himalaya",
+      "date": "2026-12-14",
+      "authors": "Faisal Zahoor Jan, Irfan Rashid, Chandan Sarangi, Indumathi Manivannan Nambi, et al.",
+      "venue": "Microplastics",
+      "doi": "https://doi.org/10.3390/microplastics5040253",
+      "is_oa": true,
+      "nepal_focus": false
+    },
+    {
+      "title": "Causes and Consequences of the June 2021 Melamchi Flood in Central Nepal Based on Hydro-Geomorphic and Socio-Environmental Evidence",
+      "date": "2026-12-10",
+      "authors": "Subash Duwadi, Punita Kumari",
+      "venue": "Asian Journal of Engineering Geology",
+      "doi": "https://doi.org/10.64862/ajeg.2026.302.03.326",
+      "is_oa": true,
+      "nepal_focus": true
+    },
+    {
+      "title": "Growing Season Temperature Signals and Glacier Mass Balance Reconstruction of the Kolahoi Glacier Using Latewood Blue Intensity of Pinus wallichiana from Lidder Valley, Kashmir, NW Himalaya",
+      "date": "2026-12-08",
+      "authors": "Tanveer W. Rahman, Santosh Kumar Shah, Nivedita Mehrotra, Uttam Pandey, et al.",
+      "venue": "Quaternary",
+      "doi": "https://doi.org/10.3390/quat9060086",
+      "is_oa": true,
+      "nepal_focus": false
+    },
+    {
+      "title": "Low-altitude palaeoglaciation and glacier sensitivity in monsoon-dominated eastern Himalaya",
+      "date": "2026-12-04",
+      "authors": "Shashank Nitundil, Philip David Hughes, Abi Stone, Christopher M. Darvill, et al.",
+      "venue": "Journal of Glaciology",
+      "doi": "https://doi.org/10.1017/jog.2026.10231",
+      "is_oa": true,
+      "nepal_focus": false
+    },
+    {
+      "title": "Modeling Potential Glacial Lake Outburst Floods and Loss Prediction in the Nepal Himalayas",
+      "date": "2026-12-03",
+      "authors": "Weigui Guan, Fang Chen, Meimei Zhang",
+      "venue": "Water Resources Research",
+      "doi": "https://doi.org/10.1029/2025wr042667",
+      "is_oa": true,
+      "nepal_focus": true
+    },
+    {
+      "title": "Long-term climate trends and glacier impacts in the Hindu Kush Himalaya region",
+      "date": "2026-12-01",
+      "authors": "Arman BAJRACHARYA, Rinku ROY CHOWDHURY, Abby G. Frazier, Birendra Bajracharya",
+      "venue": "Regional Sustainability",
+      "doi": "https://doi.org/10.1016/j.regsus.2026.100407",
+      "is_oa": true,
+      "nepal_focus": false
+    },
+    {
+      "title": "Very-high-resolution optical imagery reveals key clues to the Langtang Lirung ice\u2013rock avalanche",
+      "date": "2026-11-30",
+      "authors": "Tommaso Carl\u00e0, Veronica Tofani, Nicola Casagli",
+      "venue": "Landslides",
+      "doi": "https://doi.org/10.1007/s10346-026-02886-8",
+      "is_oa": true,
+      "nepal_focus": true
+    },
+    {
+      "title": "Mapping steep-slope creep and Sentinel-2 blind spots above present and future glacial lakes in the Nepal-transboundary Himalaya",
+      "date": "2026-11-30",
+      "authors": "Ajay Kumar Sah",
+      "venue": "ESS Open Archive",
+      "doi": "https://doi.org/10.22541/essoar.15013024/v1",
+      "is_oa": true,
+      "nepal_focus": true
+    },
+    {
+      "title": "Evaluation of reanalysis datasets for studying high-elevation meteorological conditions in the Langtang Catchment, Nepal",
+      "date": "2026-11-19",
+      "authors": "Gunjan Silwal, Bethan J. Davies, Rachel Joanne Carr, Owen King, et al.",
+      "venue": "Frontiers in Earth Science",
+      "doi": "https://doi.org/10.3389/feart.2026.1950767",
+      "is_oa": true,
+      "nepal_focus": true
+    },
+    {
+      "title": "Unreported mass movement cascades and future Glacial Lake Outburst Flood (GLOF) hazard in Jammu and Kashmir, Western Himalaya",
+      "date": "2026-11-04",
+      "authors": "Ashim Sattar, Shashi Kant, Abhinav Alangadan, Adam Emmer, et al.",
+      "venue": "Natural hazards and earth system sciences",
+      "doi": "https://doi.org/10.5194/nhess-26-5587-2026",
+      "is_oa": true,
+      "nepal_focus": false
+    },
+    {
+      "title": "The 2026 Langtang Lirung Rock\u2013Ice Mass Movement and Cascading Flood in Nepal",
+      "date": "2026-11-01",
+      "authors": "Ganesh Dhungana, Hem Chandra Aryal, Indrajit Pal",
+      "venue": "Natural Hazards Research",
+      "doi": "https://doi.org/10.1016/j.nhres.2026.10.012",
+      "is_oa": true,
+      "nepal_focus": true
+    },
+    {
+      "title": "Nepal Floods and Their Relationship with Glacial Lake Outburst Floods (GLOFS): Spatial Patterns, Environmental Impacts and Risk-Reduction Strategies",
+      "date": "2026-10-29",
+      "authors": "Birendra Kumar Yadav",
+      "venue": "International Journal of Research and Innovation in Applied Science",
+      "doi": "https://doi.org/10.51584/ijrias.2026.11100005",
+      "is_oa": true,
+      "nepal_focus": true
+    },
+    {
+      "title": "From Hazard to Resource: A Screening\u2010Level Assessment of Glacial Lake Hydropower Potential and Development Suitability in the Poiqu River Basin, Central Himalaya",
+      "date": "2026-10-25",
+      "authors": "Jiyao Zhu, Guoxiong Zheng, Guoqing Zhang, Wenfeng Chen, et al.",
+      "venue": "Water Resources Research",
+      "doi": "https://doi.org/10.1029/2025wr041374",
+      "is_oa": true,
+      "nepal_focus": false
+    },
+    {
+      "title": "Ice contributed only 53% to the flood triggered by the 2026 Langtang Lirung rock-ice avalanche in Nepal",
+      "date": "2026-10-19",
+      "authors": "Lixin Wu, Zhijun Jiao, Suraj Gautam, Raju Thapa, et al.",
+      "venue": "Research Square",
+      "doi": "https://doi.org/10.21203/rs.3.rs-11386405/v1",
+      "is_oa": true,
+      "nepal_focus": true
+    },
+    {
+      "title": "Cascading Cryosphere Hazards in a Warming Himalaya A Secondary-Data Analysis of the August 2026 Nepal\u2013Tibet Glacier-Collapse Debris Flow",
+      "date": "2026-10-15",
+      "authors": "Vipan Kumar, Ashish Nag, Harish Kumar, Payal Sood, et al.",
+      "venue": "International Journal of Sociology and Social Research",
+      "doi": "https://doi.org/10.64823/ijssr.2602002",
+      "is_oa": true,
+      "nepal_focus": true
+    },
+    {
+      "title": "Glacier change at the ISM-MLW transition: multi-decadal evidence of spatial heterogeneity from the Sara Umga watershed, western Himalaya",
+      "date": "2026-10-12",
+      "authors": "Soumik Das, Suresh Das, Sandip Tanu Mandal, Elora Chakraborty, et al.",
+      "venue": "Frontiers in Earth Science",
+      "doi": "https://doi.org/10.3389/feart.2026.1896483",
+      "is_oa": true,
+      "nepal_focus": false
+    },
+    {
+      "title": "Sediment Dynamics, Glacial Hazards, and Climate Change Impacts on Rivers of Nepal",
+      "date": "2026-10-11",
+      "authors": "Rabindra Bahadur Thapa, Kumud Raj Kafle, Kundan Lal Shrestha",
+      "venue": "Asian Journal of Engineering Geology",
+      "doi": "https://doi.org/10.64862/ajeg.2026.3sp.07.343",
+      "is_oa": true,
+      "nepal_focus": true
+    }
+  ],
+  "checked_at_utc": "2026-12-28T21:00:25Z"
+}

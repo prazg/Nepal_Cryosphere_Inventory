@@ -12,11 +12,11 @@ authors:
 repository-code: 'https://github.com/prazg/Nepal_Cryosphere_Inventory'
 url: 'https://prazg.github.io/Nepal_Cryosphere_Inventory/'
 abstract: >-
-  An open inventory of 4,480 glaciers (4,215 km2 of ice) and 1,429 glacial
-  lakes (81 km2) in Nepal, joining RGI 7.0 outlines, ITS_LIVE annual surface
-  velocity to 2025, two independent glacial lake inventories, and the HMAGLOFDB
-  record of outburst floods. Includes a lake-terminating flag for 201 glaciers,
-  which RGI 7.0 itself leaves unassigned for this region.
+  An open inventory of 4,480 glaciers (4,215 km2 RGI 7.0; 280.3 km3 ICIMOD 2020
+  ice volume) and 1,429 glacial lakes (81.04 km2) in Nepal, joining RGI 7.0
+  outlines, ICIMOD 2020 outlines, ITS_LIVE annual surface velocity to 2025,
+  two independent glacial lake inventories, and HMAGLOFDB outburst floods with
+  runout paths and cross-inventory tracking.
 keywords:
   - glaciers
   - glacial lakes
@@ -24,15 +24,21 @@ keywords:
   - Nepal
   - Himalaya
   - cryosphere
+  - ice volume
 license: CC-BY-4.0
-date-released: '2026-09-01'
-version: 1.0.0
+date-released: '2026-12-28'
+version: 1.1.0
 references:
   - type: dataset
     title: Randolph Glacier Inventory 7.0
     authors: [{name: RGI Consortium}]
     year: 2023
     doi: 10.5067/f6jmovy5navz
+  - type: dataset
+    title: Decadal glacier changes from 1990 to 2020 in the Hindu Kush Himalaya
+    authors: [{name: ICIMOD}]
+    year: 2026
+    doi: 10.26066/rds.1973447
   - type: dataset
     title: ITS_LIVE glacier surface velocity
     authors: [{name: NASA MEaSUREs ITS_LIVE project}]
@@ -56,3 +62,10 @@ references:
     authors: [{family-names: Shrestha, given-names: Finu}]
     year: 2023
     doi: 10.5194/essd-15-3941-2023
+  - type: dataset
+    title: A global database of historic glacier lake outburst floods
+    authors: [{family-names: Lützow, given-names: Natalie},
+              {family-names: Veh, given-names: Georg},
+              {family-names: Korup, given-names: Oliver}]
+    year: 2026
+    doi: 10.5281/zenodo.7330344
